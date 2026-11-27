@@ -28,14 +28,14 @@ namespace Xxoxxo.Robust
 open Filter Topology
 
 /-- Left wins moving first, and Left wins moving second, respectively. -/
-def outcome (g : ShortValue) : Bool × Bool := by
+@[expose] def outcome (g : ShortValue) : Bool × Bool := by
   classical exact (decide (¬g ≤ 0), decide (0 ≤ g))
 
 /-- The product of four-point discrete outcome spaces, one for each probe. -/
 abbrev ProfileSpace := ShortValue → Bool × Bool
 
 /-- All outcomes of a game in differences against short probes. -/
-def profile (g : ShortValue) : ProfileSpace := fun a ↦ outcome (g - a)
+@[expose] def profile (g : ShortValue) : ProfileSpace := fun a ↦ outcome (g - a)
 
 /-- At the probe itself the second player wins, which characterizes equality. -/
 theorem outcome_sub_second_iff {g a : ShortValue} :

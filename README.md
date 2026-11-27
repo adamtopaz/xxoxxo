@@ -2,17 +2,22 @@
 
 **[Read the illustrated proof and Lean companion](https://adamtopaz.github.io/xxoxxo/)**
 
-Start with a row of `t` copies of `xxo`. In normal-play Clobber its value is
-⌈t/2⌉ copies of ↑. This is Conjecture 3.3 of Albert, Grossman, Nowakowski and Wolfe.
-The book follows a capture through the proof of the conjecture, then develops finite tests
-for exact values and one-sided bounds in partizan games.
-[*An Introduction to Clobber*](https://sites.ualberta.ca/~hayward/papers/AGNW.pdf)
+## Main results
 
-The library also treats cycles, arbitrary periodic interiors, fixed decorations, and
-independently varying lengths. Its comparison theorem allows several game-valued increments.
-A second theorem certifies finite strategies when an immediate domination witness is unavailable.
-The four-touch proof derives the conjecture from boards of at most 67 cells. Graph Clobber
-connects these word calculations to occupied graphs and to rules with game-valued rewards.
+* **Original conjecture.** A path of `t` copies of `xxo` is worth ⌈t/2⌉ copies of ↑.
+  The four-touch proof derives this from boards through 67 cells. The original proof is also
+  included. [Four-touch theorem](Xxoxxo/Robust/Original.lean) · [Original proof](Xxoxxo/Conjecture.lean)
+* **Effective stabilization.** Translate a cut's options by `nD` and subtract `nD` from the
+  resulting game. For a positive increment with options in a finite subgroup with
+  follower-closed short presentations, both outcomes against any short probe eventually
+  stabilize. Finite Boolean rows give a cutoff. [Stabilization theorem](Xxoxxo/Robust/TorsionSubgroup.lean)
+* **Graph-edit stability.** Start with clean periodic paths satisfying two-sided length
+  estimates. Changing colors and adding edges changes their sum by at most `Cr` ups in
+  either direction, where `r` counts neighborhoods of the edits. On an `xxo` path the
+  bound is `330k` ups for `k` recolorings. [Network theorem](Xxoxxo/Robust/PathNetworks.lean) · [Path bound](Xxoxxo/Robust/XXOStability.lean)
+
+The original statement is Conjecture 3.3 of Albert, Grossman, Nowakowski and Wolfe.
+[*An Introduction to Clobber*](https://sites.ualberta.ca/~hayward/papers/AGNW.pdf)
 
 ## Using the library
 
@@ -66,8 +71,11 @@ Regenerate the checked-in finite certificates from the repository root.
 ```sh
 python3 scripts/generate_certificate.py
 python3 scripts/generate_affine_certificate.py
-python3 scripts/generate_robust_certificate.py Original
+python3 scripts/generate_robust_certificate.py
 ```
+
+To compare a clean regeneration against every checked-in file, run
+`python3 scripts/check_certificate_reproduction.py`.
 
 The generators need Python 3.10 or later and its standard library. Lean checks the resulting
 comparisons, sums, actual board moves and proposed follower values. The successful finite

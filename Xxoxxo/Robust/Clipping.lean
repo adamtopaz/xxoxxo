@@ -170,6 +170,21 @@ decreasing_by
     | apply Prod.Lex.right; apply Prod.Lex.left; assumption
     | apply Prod.Lex.right; apply Prod.Lex.right; assumption
 
+/-- Once all translated exits are positive, any two stocks above the cutoff give the same
+comparison in both starting conventions. The arena node presents the negative anchor. -/
+theorem translated_wins_iff_of_positive_exits {Q K : Cut} {D : Game.{0}}
+    {A : Arena N} {main : N} {T : Arena Γ} (J : Jumps K T) (hK : K.value = -D)
+    (nonnegative : 0 ≤ D) (left_options : Q.left ≠ []) (zero : Γ) (hzero : T.value zero = 0)
+    {b : ℕ} (touch : ∀ f, ArenaReachable A main f → ∀ q ∈ Q.left ++ Q.right, ∀ γ,
+      0 < q + A.value f + b • D + T.value γ)
+    {n n' : ℕ} (hn : b ≤ n) (hn' : b ≤ n') (turn : Player) :
+    Wins .left turn ((Q.translate (n • D)).value + A.value main - n • D) ↔
+      Wins .left turn ((Q.translate (n' • D)).value + A.value main - n' • D) := by
+  have h := flags_clip J hK nonnegative left_options touch 0 n n' main
+    (ArenaReachable.refl A main) zero turn (by simpa using hn) (by simpa using hn')
+  simpa only [clipped_value Q K D A main T zero 0 n hK,
+    clipped_value Q K D A main T zero 0 n' hK, Nat.add_zero, hzero, add_zero] using h
+
 private def parityArena : Arena Bool where
   moves := fun e _ ↦ if e then [false] else []
   rank := Bool.toNat

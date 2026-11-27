@@ -37,7 +37,20 @@ run_cmd do
     ``Robust.no_continuous_add_of_strict_limit, ``Robust.original_reference_translation,
     ``Robust.endpoint_periodicity_four_touch, ``Robust.xxoxxo_conjecture_four_touch,
     ``Robust.residual_bounds, ``Robust.dicot_nimber_stock_pos, ``Robust.StabilityData.stability,
-    ``oneWhite_end, ``Robust.Reward.hom_le_hom_iff, ``Robust.Reward.xxoxxo_rewarded]
+    ``oneWhite_end, ``Robust.Reward.hom_le_hom_iff, ``Robust.Reward.xxoxxo_rewarded,
+    ``Robust.balanced_bipartite_value, ``Robust.opposite_bipartite_value,
+    ``Robust.short_translation_stable, ``Robust.short_translation_eventually_periodic,
+    ``Robust.short_nimber_translation_stable, ``Robust.normalizedCut_tendsto,
+    ``Robust.exists_nonshort_profile, ``Robust.no_continuous_add, ``Robust.normalizedJ_sup_nonprincipal,
+    ``Robust.pendant_saturation, ``Robust.fork_value, ``Robust.fork_shift_checks,
+    ``Robust.ReferenceModel.graph_edit_stability, ``Robust.periodic_network_stability, ``Robust.xxo_word_stability,
+    ``Robust.short_torsion_translation_stable, ``Robust.dicot_vector_finite_tests,
+    ``Robust.network_increment_estimate, ``Robust.sublinear_network_error, ``Robust.mixed_motifs_fraction,
+    ``Robust.fork_graph_periodicity, ``Robust.fork_value_via_path, ``Robust.testSignedSemilinear_iff,
+    ``Robust.value_cycle, ``Robust.xxo_graph_cycle_value, ``Robust.upSeminorm_short_dicot_lt_top,
+    ``Robust.upSeminorm_add_le, ``Robust.upSeminorm_nsmul,
+    ``Robust.signed_semilinear_comparison,
+    ``Robust.armCut_strict_midpoint, ``Robust.oneWhite_no_affine_tail]
   for decl in theorems do
     let axioms ← collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax

@@ -19,6 +19,10 @@ import Book.Guide
 import Book.Robustness
 import Book.FourTouches
 import Book.Rewards
+import Book.Branching
+import Book.Limits
+import Book.MainResults
+import Book.NonAffine
 
 open Verso.Genre Manual
 open Book
@@ -28,13 +32,28 @@ open Book
 shortTitle := "Robust Clobber and periodic games"
 %%%
 
-Place two black stones and a white stone on a path. Repeat the pattern as many times as you like,
-then play Clobber. What is the entire row worth?
+How much of a Clobber position's value survives when the row grows, the colors
+change, or paths are joined into a graph? Three theorems give exact values,
+finite comparison tests and uniform error bounds. Read their
+{ref "main-theorems"}[statements, hypotheses and Lean declarations].
 
-Write `xxo` for one block and $`u=\uparrow` for the game _up_. With $`t` blocks the value is
+* *An exact value.* On a path of $`t` copies of `xxo`, with two black stones
+  and one white in each block, the original conjecture is
 
-$$`\operatorname{val}\bigl((\mathtt{xxo})^t\bigr)
-     = \left\lfloor\frac{t+1}{2}\right\rfloor u.`
+  $$`\operatorname{val}\bigl((\mathtt{xxo})^t\bigr)=\lceil t/2\rceil\,u.`
+
+* *A finite test.* Translate both option sets of a short game by $`nD`. For a
+  positive increment with options in a finite subgroup with follower-closed presentations,
+  both outcomes of $`\{L+nD\mid R+nD\}-nD-A` stabilize at a computable cutoff,
+  for every short probe $`A`.
+* *A bound for edited graphs.* Suppose clean periodic paths have bounded
+  errors around their length models. Starting from their combined value $`H`,
+  the value $`G` after recoloring vertices and adding edges satisfies
+  $`H-Cr\,u\le G\le H+Cr\,u`. The error depends on neighborhoods of the edits.
+  On an `xxo` path, $`k` arbitrary color changes cost at most $`330ku`.
+
+Here $`u=\uparrow=\{0\mid *\}` is the game _up_. The first three rows illustrate
+why values on a joined board need their own calculation.
 
 :::firstBoards
 :::
@@ -67,9 +86,17 @@ Readers working directly in Lean can start with the {ref "proof-guide"}[worked
 calculation and source map]. Each mathematical chapter also identifies the declarations
 that implement its argument.
 
+{include 1 Book.MainResults}
+
 {include 1 Book.Robustness}
 
 {include 1 Book.FourTouches}
+
+{include 1 Book.Limits}
+
+{include 1 Book.Branching}
+
+{include 1 Book.NonAffine}
 
 {include 1 Book.Play}
 

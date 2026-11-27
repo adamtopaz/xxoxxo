@@ -5,7 +5,7 @@ Authors: The xxoxxo contributors
 -/
 import VersoManual
 import Xxoxxo.Robust.GraphPath
-import Xxoxxo.Robust.Original
+import Xxoxxo.Robust.MixedMotifs
 import Xxoxxo.Robust.GraphEquiv
 import Xxoxxo.Robust.Clipping
 

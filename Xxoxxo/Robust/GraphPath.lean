@@ -23,7 +23,8 @@ def pathGraph (n : ℕ) : SimpleGraph (Fin n) where
 def pathPosition (w : Word) : Position (Fin w.length) :=
   ⟨Finset.univ, fun i => w[i.val]⟩
 
-private theorem value_path_interval {n : ℕ} (x : Position (Fin n)) (w : Word) (a : ℕ)
+/-- An occupied interval has the value of the word read along it. -/
+theorem value_path_interval {n : ℕ} (x : Position (Fin n)) (w : Word) (a : ℕ)
     (hbound : a + w.length ≤ n)
     (hocc : ∀ i : Fin n, i ∈ x.occupied ↔ a ≤ i.val ∧ i.val < a + w.length)
     (hcolor : ∀ (j : ℕ) (hj : j < w.length), x.color ⟨a+j, by omega⟩ = w[j]) :
@@ -89,7 +90,8 @@ private theorem path_legal_target {w : Word} {p : Stone} {s t : Fin w.length}
     refine ⟨.left, (path_legal s _ (ht ▸ t.isLt)).mp ?_, ht⟩
     simpa only [← ht] using h
 
-private theorem path_capture {w : Word} {p : Stone} (s : Fin w.length) (d : Direction)
+/-- Vacating a path source splits play into its two contiguous fragments. -/
+theorem path_capture {w : Word} {p : Stone} (s : Fin w.length) (d : Direction)
     (ht : d.target s.val < w.length) :
     value (pathGraph w.length) (capture (pathPosition w) p s ⟨d.target s.val, ht⟩) =
       value (pathGraph (split w p s.val d).1.length) (pathPosition (split w p s.val d).1) +
