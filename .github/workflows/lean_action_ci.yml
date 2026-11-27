@@ -1,0 +1,61 @@
+name: Check the proof and publish the book
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Fetch the Mathlib modules used by the proof
+        shell: bash
+        run: |
+          lake query --json +Xxoxxo:transImports |
+            jq -r '.[] | select(startswith("Mathlib."))' |
+            xargs lake exe cache get
+      - name: Reproduce the certificate
+        run: |
+          python3 scripts/generate_certificate.py
+          git diff --exit-code -- Xxoxxo/Certificate
+      - name: Check the proof and its axioms
+        run: |
+          lake build Xxoxxo
+          lake env lean scripts/Audit.lean
+      - name: Build the book
+        run: |
+          lake build Book
+          lake run versoMain Render.lean --output _out
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _out/html-multi
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -1,0 +1,66 @@
+:root {
+  --verso-text-color: #192c2e;
+  --verso-structure-color: #183d3c;
+  --verso-text-font-family: "STIX Two Text", Georgia, serif;
+  --verso-structure-font-family: "Source Sans 3", system-ui, sans-serif;
+  --verso-code-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --verso-toc-background-color: #f4f6f3;
+  --verso-toc-border-color: #d6ded8;
+  --verso-content-max-width: 46rem;
+  --verso-selected-color: #d5e9df;
+}
+
+main { color: var(--verso-text-color); }
+header { box-shadow: none; border-bottom: 1px solid #c6d4ca; }
+.header-title { font-size: 1.1rem; font-weight: 650; color: #274b42; }
+@media (min-width: 701px) {
+  .header-title { padding-left: var(--verso--content-padding-x); }
+}
+main .titlepage h1 {
+  text-align: left; font-family: var(--verso-text-font-family);
+  font-size: clamp(2.05rem, 4.2vw, 3.15rem); font-weight: 550; line-height: 1.13;
+}
+main p, main li { font-family: var(--verso-text-font-family); font-size: 1.1rem; line-height: 1.6; }
+main h1, main h2, main h3 { letter-spacing: -0.025em; color: var(--verso-structure-color); }
+main a { color: #22645a; text-underline-offset: 0.16em; }
+main code { font-size: 0.91em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.2em; }
+main table.tabular { width: 100%; border-collapse: collapse; font-size: 0.96rem; margin-block: 1.4rem; }
+.tabular td, .tabular th { padding: 0.55em 0.65em; border-bottom: 1px solid #d6ded8; }
+.tabular th { background: #edf3ed; font-family: var(--verso-structure-font-family); }
+.tabular td p, .tabular th p { font-size: inherit; }
+
+.board-figure {
+  margin: 1.75rem 0; padding: 0.65rem 1.3rem 1rem; min-width: 0;
+  border: 1px solid #b4c6bd; border-radius: 0.4rem; background: #f3f7f1;
+  font-family: var(--verso-structure-font-family);
+}
+.board-figure legend { padding: 0 0.45em; font-size: 0.94rem; font-weight: 650; color: #264e42; }
+.board-controls { display: grid; grid-template-columns: repeat(7, minmax(1.8rem, 2.7rem)) 1fr; gap: 0.24rem; }
+.board-controls input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.board-controls label {
+  grid-row: 1; padding: 0.32rem 0; border: 1px solid transparent; border-radius: 0.22rem;
+  text-align: center; cursor: pointer; color: #274b42;
+}
+.board-controls label:hover { border-color: #99afa3; }
+.board-controls input:checked + label { color: white; background: #275c4c; }
+.board-controls input:focus-visible + label { outline: 2px solid #172e27; outline-offset: 2px; }
+.board-panel { grid-row: 2; grid-column: 1/-1; display: none; }
+.board-controls input:checked + label + .board-panel { display: block; }
+.stone-line { display: flex; gap: 0.16rem; align-items: center; min-height: 2.5em; margin: 0.8rem 0; }
+.stone {
+  display: inline-grid; place-items: center; flex: 0 1 1.9rem; aspect-ratio: 1;
+  border-radius: 50%; border: 1.5px solid #233c35; font-family: var(--verso-code-font-family);
+  font-size: clamp(0.62rem, 1.4vw, 0.93rem); line-height: 1;
+}
+.stone.black { background: #233c35; color: #fff; }
+.stone.white { background: #fff; color: #233c35; }
+.empty-path { color: #405b50; font-style: italic; }
+.board-reading { display: flex; gap: 0.6em; align-items: center; color: #31574a; font-size: 0.95rem; }
+.board-reading strong { font-family: var(--verso-text-font-family); font-size: 1.4rem; }
+@media (max-width: 500px) {
+  .board-figure { padding-inline: 0.68rem; }
+  .board-controls { grid-template-columns: repeat(7, 1fr); }
+  .stone-line { gap: 1px; }
+  .tabular td, .tabular th { padding-inline: 0.3em; }
+}
