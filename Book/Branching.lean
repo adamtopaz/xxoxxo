@@ -10,92 +10,127 @@ import Xxoxxo.Robust.Bipartite
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Exact values away from the path" =>
+#doc (Manual) "Exact values on branching graphs" =>
 %%%
 tag := "branching-graphs"
+file := "Exact-values-away-from-the-path"
 %%%
 
-Two quite different features of a graph can force an exact value. Many
-indistinguishable leaves may eventually have the same effect as a single leaf.
-On a complete bipartite graph, a conserved residue can decide between zero
-and star without any periodic pattern in the coloring.
+The {ref "robust-clobber"}[edit estimate] allows arbitrary added edges.
+Two particular graph structures give exact values. A hub can carry a
+saturated stock of pendant leaves, and a complete bipartite host turns a
+conserved residue into a value formula.
 
-# How many black leaves can matter?
+# Pendant saturation
 
-Attach $`k\ge1` black leaves to a black hub. Extend a path away from it with
-colors $`(\mathtt{oxx})^t`. For every $`k` the value is $`\lceil t/2\rceil u`.
-The first question is why changing the degree of the hub can leave its game
-unchanged.
+*Lemma.* Fix an occupied hub, its color, and the occupied position in the
+external graph. Fix a color $`\ell` for the pendant stock. Let $`b` be the
+number of pendant leaves of the opposite color, $`d` the number of occupied
+external neighbors of the hub, and $`\epsilon` be one if the hub is opposite
+to $`\ell` and zero otherwise. With $`b` fixed, all stocks of $`s\ge b+d+\epsilon`
+leaves of color $`\ell` give the same value.
 
-Fix a leaf color and let $`s` count pendant leaves of that color, $`b` those of
-the opposite color, and $`d` the occupied external neighbors of the hub.
-Set $`\epsilon=1` if the hub is opposite to the chosen color, and zero
-otherwise. Compare two positions whose chosen-color leaf counts both exceed
-or equal $`b+d+\epsilon`. Couple the two plays. A chosen-color leaf entering
-the hub spends one such leaf but changes $`\epsilon` from one to zero.
-An opposite leaf or external vertex entering the hub can increase $`\epsilon`,
-but decreases $`b` or $`d`. An outward capture vacates the hub and isolates
-all remaining leaves. The same move kinds are therefore available on both
-boards until the counts cease to matter. Induction on total occupation gives
-equality. This argument permits an arbitrary external graph.
-{name}`Xxoxxo.Robust.pendant_saturation` implements the coupling.
+_Proof._ Couple two positions satisfying the bound by matching leaves by
+color. A leaf of color $`\ell` moving into the hub spends one leaf and
+changes $`\epsilon` from one to zero. When a leaf of the other color or
+an external neighbor moves into the hub, $`b` or $`d` falls by one, which
+pays for a possible increase in $`\epsilon`. Captures elsewhere can only
+decrease $`d`. A move out of the hub vacates it and isolates every
+remaining leaf. In both positions the same choices remain available before
+the hub disappears, and afterward the isolated leaves have value zero.
+Induction on the sum of the occupied counts identifies both option sets.
 
-In the fork, $`b=0`, $`d\le1` and $`\epsilon=0`. Every positive number of
-black leaves therefore gives the same value. Keeping one leaf turns the board
-into an ordinary path with two black stones at its left end.
-{name}`Xxoxxo.Robust.fork_value_via_path` applies the path theorem directly.
+```lean
+#check Xxoxxo.Robust.pendant_saturation
+```
 
-Keeping two leaves gives a second proof and a stronger periodicity
-statement. Allow both the hub and the far end to have either color. A capture
-away from the hub leaves an ordinary path and a smaller fork. A leaf entering
-the hub leaves a path with a two-letter cap. Vacating the hub leaves isolated
-stones and a path. Entering the hub from the arm leaves a small star-shaped
-component and one long path. In each case, a six-cell insertion in a long
-daughter translates its value by one up. The checker supplies $`160` shifts
-through length $`73`, $`48` witnesses and $`24` base values. The induction
-extends the shift to all four endpoint types on forks with at least $`28`
-vertices. This counts the hub and both leaves, so the arm has at least $`25`
-cells. Restricting to whole blocks and applying leaf saturation gives
+# A periodic fork
 
-{docstring Xxoxxo.Robust.fork_value}
+*Theorem.* Attach $`k\ge1` black leaves to a black hub, and extend a path
+from the hub with colors $`(\mathtt{oxx})^t` read outward. Its value is
+$`\lceil t/2\rceil u` for all $`t\ge0`.
 
-{name}`Xxoxxo.Robust.fork_graph_periodicity` is the four-type induction.
-{name}`Xxoxxo.Robust.fork_shift_checks`, {name}`Xxoxxo.Robust.fork_witness_checks`
-and {name}`Xxoxxo.Robust.fork_base_checks` expose its finite inputs.
+Here $`b=0`, $`d\le1`, and $`\epsilon=0`. The lemma identifies the
+value for every positive pendant count. Read the one-leaf path from
+its leaf through the hub. The word is $`\mathtt{xx}(\mathtt{oxx})^t`,
+of length $`3t+2` with endpoint type $`(1,\mathtt{x},\mathtt{x})` for
+the motif $`\mathtt{xxo}`. The twelve bases cover $`0\le t<12`.
+For $`t\ge12` the shorter word has $`3(t-2)+2\ge28` cells, so the
+ordinary endpoint theorem adds one up when two blocks are appended.
+This gives the ceiling in {name}`Xxoxxo.Robust.fork_value_via_path`.
 
-# A conserved residue
+The two-pendant proof works directly with black pendants and establishes
+a shift for four types with arbitrary colors at the hub and the far
+endpoint. The arm interior begins at phase two in `xxo`.
+Measure length $`n` by the total vertices, including
+the hub and both leaves. A capture in the arm away from the hub gives an
+ordinary path and a smaller fork. A leaf entering the hub gives a path
+with a two-letter cap. Vacating the hub leaves a path and isolated
+stones. Entering the hub from the arm leaves a bounded star-shaped
+component and a path. The phase-preserving insertion and deletion in a
+long surviving part gives the option translation from length $`62`,
+with follower shifts proposed from length $`28`.
 
-Put weights $`+1,-1` on the two parts of a bipartite graph. Let $`d` be
-black count minus white count and $`s` the same sum weighted by side. A
-black capture removes a black stone at its source and replaces a white by
-black at its target. Thus $`d` increases by one. The two signed changes in
-$`s` reinforce each other, giving $`+3` or $`-3` according to the direction.
-White reverses both signs. {name}`Xxoxxo.Robust.residue_capture` proves
-conservation of $`s\bmod3` on every bipartite host graph.
+The certificate supplies $`160` shift equalities at new lengths
+$`34,\ldots,73` for the four types. The $`24` references at lengths
+$`62,\ldots,67` each have two witnesses for lifting by $`2u`. The next
+six lengths inherit them under translation by $`u`. Induction gives the
+six-vertex shift from total length $`28`, or arm length $`25`. For whole
+blocks the total length is $`3t+3`. The $`24` direct bases cover
+$`0\le t\le23`. Adding two blocks adds six vertices and one up. This
+gives the ceiling for the two-leaf family, and the pendant lemma transfers
+it to every $`k\ge1`.
 
-Suppose now that the host is _complete_ bipartite and $`d=0`. In a terminal
-position, stones all occupy one side or they all have the same color. In the
-latter case $`|d|\le1` allows at most one stone. In either case, for $`|d|\le1`
-the terminal signed count is $`s=\pm d`. This is exactly where completeness
-enters the argument.
+```lean
+#check Xxoxxo.Robust.fork_graph_periodicity
 
-When $`s\equiv0`, a first move leaves $`d=\pm1` with residue still zero, so
-the position cannot be terminal. Any reply brings the counts back into
-balance. Induction gives value zero on that smaller board, hence a
-second-player win on the original board.
+open Xxoxxo Xxoxxo.Robust in
+example (k t : Nat) (hk : 1 ≤ k) :
+    (blockFork k t).graphValue = ((t + 1) / 2) • up :=
+  Xxoxxo.Robust.fork_value k t hk
+```
 
-At nonzero residue, a balanced board is playable. Either first move leaves
-a terminal position or every reply reaches a smaller balanced board of
-value star. In both cases the first mover can win. To identify the value,
-play the board alongside one star. If the opening is in that star, win
-moving first on the board. If the opening capture ends board play, take
-the star. Otherwise reply on the board and leave a smaller star-valued
-board alongside the star, a zero game. Both players win moving second in
-the sum, so the board itself equals star.
+The theorem concerns the actual occupied graph. The move correspondence
+certifies that the finite fork recurrence has the same value.
+[Fork induction](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/ForkPeriod.lean)
 
-{docstring Xxoxxo.Robust.balanced_bipartite_value}
+# Complete bipartite positions
 
-For $`K_{n,n}` with one black side and one white side, $`s=2n`. The value is
-zero precisely when $`3\mid n`. In Lean, {name}`Xxoxxo.Robust.terminal_sideDifference`
-gives the terminal classification. {name}`Xxoxxo.Robust.opposite_bipartite_value`
-counts the two monochromatic sides explicitly.
+*Theorem.* On a complete bipartite host, suppose the total black and white
+counts are equal. Let $`s` be black minus white on the first side minus
+black minus white on the second side. The value is $`0` if
+$`s\equiv0\pmod3` and $`*` otherwise. In particular $`K_{n,n}` with a
+black side and a white side is zero exactly when $`3\mid n`.
+
+_Proof._ Let $`d` be the total black-minus-white count. A Left capture
+changes $`d` by $`+1`, since it erases one black stone and changes a white
+stone to black. The two changes take place on opposite sides and reinforce
+each other in the signed count $`s`, changing it by $`+3` or $`-3`. Right
+reverses the changes. Thus $`s\bmod3` is conserved on every bipartite graph.
+
+Completeness implies that at a terminal position either all stones occupy
+one side or every stone has the same color. When $`|d|\le1`, the latter
+case has at most one stone, so every such terminal state satisfies
+$`s=\pm d`.
+
+From a balanced zero-residue state, a first capture gives $`d=\pm1` and
+still has zero residue, so it leaves another capture available. Any reply
+restores balance and reaches a smaller zero-residue state. Induction gives
+value zero. At nonzero residue a balanced board admits a capture. An
+opening either leaves a terminal state or each reply reaches a smaller
+balanced board of value star. Thus the first mover wins.
+
+For the exact comparison in the latter case, add one star. An opening in
+the added star lets the second player move first on the board. A terminal
+board opening leaves the added star available to take. Otherwise a board
+reply leaves a smaller star-valued board alongside the added star. In
+all cases the second player wins, so the board has value star.
+
+```lean
+#check Xxoxxo.Robust.residue_capture
+#check Xxoxxo.Robust.balanced_bipartite_value
+```
+
+The fork has an exact affine shift. The next
+{ref "no-affine-tail"}[path family] shows that even ordinary linear
+Clobber can have no additive period.

@@ -9,66 +9,95 @@ import Xxoxxo.Robust.RewardClobber
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Paying a reward on every capture" =>
+#doc (Manual) "Game-valued capture rewards" =>
 %%%
 tag := "rewarded-captures"
+file := "Paying-a-reward-on-every-capture"
 %%%
 
-Suppose the mover can choose a bonus from a menu. Black receives the chosen game
-$`B` and White receives $`-B`. A player can make later moves in a bonus game in
-the ordinary way. Only a capture earns a reward. This distinction matters as soon
-as a nonterminal bonus appears on the board.
+Fix a nonempty menu $`\mathcal B` of game bonuses. Every capture lets the
+mover choose $`B\in\mathcal B`. Left receives $`B` and Right receives
+$`-B` as an ordinary disjunctive summand. Play in an awarded summand
+earns no further bonus.
 
-# Build the rewarded game before passing to values
+# Reward recursion and the induced map
 
-Write $`H(G)` for the rewarded form. If Left can move from $`G` to $`Y`, her
-moves in $`H(G)` include $`H(Y)+B` for every bonus $`B`. A Right move gives
-$`H(Y)-B`. A terminal position still has no options. This recursion applies to
-any well-founded game form. The index set for the rewards may be any small
-type. A finite menu of short bonuses preserves shortness.
+For a well-founded game form $`G`, define the rewarded form by
+recursion on its options,
 
-Every move in $`G+K` is made in one summand. For example, a Left move in $`G`
-to $`Y` has rewarded option $`H(Y+K)+B`. By induction this is
-$`(H(Y)+B)+H(K)`, a move in the first summand of $`H(G)+H(K)`.
-The argument covers both players and both directions of the option correspondence.
-Exchanging the players also negates each reward, giving $`H(-G)=-H(G)`.
+$$`\mathcal H(G)=
+\{\,\mathcal H(Y)+B : Y\in G^{\rm L},\ B\in\mathcal B
+\mid \mathcal H(Z)-B : Z\in G^{\rm R},\ B\in\mathcal B\,\}.`
 
-{name}`Xxoxxo.Robust.Reward.mem_form_moves` is the move equation, and
-{name}`Xxoxxo.Robust.Reward.form_add` proves equality at the level of game
-forms. This is why moves _in_ an awarded summand get their ordinary options.
+A terminal form maps to zero. The displayed recursion allows an arbitrary
+small menu. If the input and all bonuses are short and the menu is finite,
+the output is short. With a singleton menu this is recursive heating
+with a bonus on every underlying move.
 
-# Copy the reward on a winning reply
+*Theorem.* The reward recursion induces a monotone additive endomorphism
+of Conway values. If the menu contains a nonnegative game, this map is an
+order embedding. The singleton menu $`\{0\}` recovers the original form.
 
-Suppose $`G\ge0`. If Right opens in $`G`, Left has a reply to some $`Z\ge0`.
-In the rewarded game Right may choose any $`B` on that opening. Left makes
-the same board reply and chooses that same $`B`. The two awarded summands
-cancel in value, leaving $`H(Z)\ge0` by induction. It follows that $`H`
-preserves nonnegativity. Apply this to a difference of two games to obtain
-monotonicity. Applying it in both directions shows that equivalent forms have
-equivalent rewarded forms. The induced map on values is an additive homomorphism.
+_Proof._ A move in a sum acts on one summand. If a Left move in $`G` leads
+to $`Y`, its counterpart in the rewarded sum leads to
+$`\mathcal H(Y+K)+B`. By induction this is
+$`(\mathcal H(Y)+B)+\mathcal H(K)`, exactly a Left move in
+$`\mathcal H(G)+\mathcal H(K)`. The same correspondence works in both
+directions for both players. Exchanging the players exchanges the signs
+of all bonuses, giving $`\mathcal H(-G)=-\mathcal H(G)`.
 
-If a single menu entry is nonnegative, Left can use it on a winning opening
-and keep the successor nonnegative. The corresponding negative award favors
-Right on a winning Right opening. So the map also reflects comparisons.
-{name}`Xxoxxo.Robust.Reward.form_nonneg` gives the reply argument and
-{name}`Xxoxxo.Robust.Reward.hom_le_hom_iff` states the order equivalence.
-A menu consisting of the single bonus zero recovers the original game form.
+For sign preservation, induct on the proper followers of the underlying
+form. If $`G\ge0`, every Right option $`Y` has a Left reply to some
+$`Z\ge0`. After Right chooses a bonus $`B` on the opening, Left makes
+that underlying reply and chooses the same $`B`. The resulting form
+$`(\mathcal H(Z)+B)-B` has the same value as $`\mathcal H(Z)`.
+The two-move follower $`Z` is proper, so induction gives
+$`\mathcal H(Z)\ge0`. Thus Left wins when Right starts in
+$`\mathcal H(G)`. Applying sign preservation to differences gives
+monotonicity. Equivalence of forms is mutual comparison, so the
+recursion descends to values.
 
-# Read an old formula under the new rule
+For order reflection, suppose Left has a winning first move in the
+original game. Its follower is nonnegative, so choosing a nonnegative
+menu entry preserves that winning opening in the rewarded game. This
+gives $`\mathcal H(G)\le0\Longrightarrow G\le0`. Apply it to differences
+to reflect comparisons. The order embedding preserves strict
+inequalities and incomparability. For the singleton zero menu, the
+equality of forms follows directly by induction.
 
-The rewarded star, $`S`, offers each mover a choice of bonus and ends the
-underlying board. In the rewarded up, $`U`, a Left move has the same effect,
-whereas a Right move leaves $`S-B`. Thus
+```lean
+#check Xxoxxo.Robust.Reward.form_add
+#check Xxoxxo.Robust.Reward.hom_le_hom_iff
+```
 
-$$`S=\{B\mid -B\}_{B\in\mathcal B},\qquad
-U=\{B\mid S-B\}_{B\in\mathcal B}.`
+# Rewarded star, up, and periodic rows
 
-The original row has value $`\lceil t/2\rceil u`. Apply additivity and substitute
-$`U` for $`u`. The same substitution of $`U,S` in any exact formula is justified
-by the homomorphism, and each weak bound transfers by monotonicity.
+The rewarded star and up have the respective presentations
 
-{docstring Xxoxxo.Robust.Reward.xxoxxo_rewarded}
+$$`S_{\mathcal B}=\{B\mid -B\}_{B\in\mathcal B},\qquad
+U_{\mathcal B}=\{B\mid S_{\mathcal B}-B\}_{B\in\mathcal B}.`
 
-The left side of the theorem starts at the actual occupied path graph. The
-proof identifies its ordinary value with the word evaluator, uses the four-touch
-theorem, and evaluates the image of up. [Reward recursion](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/Reward.lean) · [Graph specialization](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/RewardClobber.lean)
+All moves from star end board play, and the Right move in up leaves
+star with the chosen debt. On an occupied graph,
+{name}`Xxoxxo.Robust.mem_form_moves` identifies the raw options with
+legal captures. Applying {name}`Xxoxxo.Robust.Reward.mem_form_moves` to
+this form attaches the chosen bonus to each such capture.
+{name}`Xxoxxo.Robust.Reward.graphValue_eq_hom` identifies the rewarded
+graph value with the image of the ordinary graph value.
+
+By the {ref "four-touches"}[ordinary path
+formula], $`(\mathtt{xxo})^t` has value $`\lceil t/2\rceil u`. Applying the
+homomorphism gives $`\lceil t/2\rceil U_{\mathcal B}` for the rewarded graph.
+The same substitution transfers exact formulas and weak inequalities
+involving up and star.
+
+```lean
+open Xxoxxo Xxoxxo.Robust in
+example {ι : Type} (B : ι → IGame.{0}) (t : Nat) :
+    Reward.graphValue B (pathGraph (repeatXXO t).length)
+      (pathPosition (repeatXXO t)) =
+      ((t + 1) / 2) • Game.mk (Reward.upForm B) :=
+  Xxoxxo.Robust.Reward.xxoxxo_rewarded B t
+```
+
+[Reward recursion on forms](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/Reward.lean) · [Graph specialization](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/RewardClobber.lean)

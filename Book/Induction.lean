@@ -4,80 +4,102 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
+import Xxoxxo.Certificate
+import Xxoxxo.Conjecture
 
-open Verso.Genre Manual
+open Verso.Genre Manual InlineLean
+open Xxoxxo
 
-#doc (Manual) "From finite checks to every length" =>
+#doc (Manual) "The endpoint and repetition theorems" =>
 %%%
 tag := "induction"
+file := "From-finite-checks-to-every-length"
 %%%
 
-There are two questions to settle on short rows. Do the proposed labels give the true
-values? And can we find the two moves required by the lifting argument? Everything
-beyond these finite ranges follows from the geometry of a cut and the order of games.
+# The finite hypotheses
+
+Write $`g_n^\tau` for the value at length $`n` and endpoint type $`\tau`,
+and let $`C` be the assignment given by the seeds at lengths $`28,\ldots,33`
+and the gain $`u` per six cells. The original proof uses the following checks.
 
 :::table +header (align := left)
 *
-  * Boards
+  * Range
   * Assertion
-  * Count
+  * Number
 *
-  * $`34\le n\le73`, all types
+  * $`34\le n\le73`, all endpoint types
   * $`g_n^\tau=g_{n-6}^\tau+u`
   * 480 equalities
 *
-  * $`62\le n\le67`, all types
-  * One witness for each player
-  * 144 comparisons
+  * $`62\le h\le67`, all endpoint types
+  * Legal options $`l,r` with $`g_h^\tau\le l+2u` and $`r+u\le g_h^\tau+*`
+  * 144 witness comparisons
 *
   * $`0\le t\le24`
-  * The formula on $`(\mathtt{xxo})^t`
+  * $`\operatorname{val}((\mathtt{xxo})^t)=\lfloor(t+1)/2\rfloor u`
   * 25 equalities
 :::
 
-To evaluate one position exactly, enumerate the captures for each player, evaluate the
-two shorter words they produce, and add their values. This gives a pair of option lists.
-The same short words and game sums recur many times. They can be shared, and a game
-can be replaced by any simpler presentation after verifying both directions of the
-{ref "play"}[order test]. A witness check has a different shape. It selects a legal
-move and needs only the specified direction of the comparison.
+Each equality is verified in both directions of Conway order. Each witness
+uses an actual capture and one comparison. The finite assertions are
+{name}`Xxoxxo.bounded_shift`, {name}`Xxoxxo.bounded_witnesses`, and
+{name}`Xxoxxo.bounded_main`.
 
-# The induction step
+# Identifying the assignment
 
-Through length $`33` the labels agree with the true values by definition. The 480
-shift equalities extend that agreement through length $`73`, one residue class modulo
-six at a time. Now fix $`n\ge74` and assume agreement at every smaller length, for
-every endpoint type. Set $`m=n-12`. There is a unique $`h\in[62,67]` and a
-nonnegative integer $`j` such that $`m=h+6j`.
+*Theorem.* Every endpoint type satisfies $`g_{n+6}^\tau=g_n^\tau+u` for
+$`n\ge28`.
 
-Start with a witness pair on the reference board of length $`h`. Repeatedly applying
-the option-set shift translates these options by $`ju` to options on the board of
-length $`m`. The values used for their fragments are correct by induction because
-every capture leaves shorter fragments. The board values themselves satisfy
-$`g_m^\tau=g_h^\tau+ju` by the label formula and the same induction hypothesis.
-Adding $`ju` to each witness inequality therefore proves it at length $`m`.
+*Proof.* We prove $`C(W_n^\tau)=g_n^\tau` by strong induction on $`n`,
+simultaneously for all types. The equality holds through length $`33`
+by the assignment. The checked shifts extend it through $`73`, since each
+check reduces to the length six cells shorter in the same type.
 
-From $`m` to $`n=m+12` the option sets shift twice, so they translate by $`2u`.
-All fragments on the length-$`n` board are still shorter than $`n`, even though its
-own value is the one we are trying to find. With the transported witnesses the
-{ref "lifting"}[lifting lemma] now yields $`g_n^\tau=g_m^\tau+2u=C(W_n^\tau)`.
-This completes the strong induction. Since the labels rise by $`u` every six cells
-from length $`28` onward, so do the true values.
+Let $`n\ge74`, put $`m=n-12`, and take
+$$`h=62+((m-62)\bmod6),\qquad j=\left\lfloor(m-62)/6\right\rfloor.`
+Then $`62\le h\le67` and $`m=h+6j`. Every fragment of every capture
+at lengths $`h,m,n` is shorter than $`n`, so each option sum of assigned
+fragment values equals its actual value. At $`h` and $`m` the board
+values also agree with their labels by the induction hypothesis. In
+particular $`g_m^\tau=g_h^\tau+ju`.
 
-For the very first induction step, $`n=74` gives $`m=h=62`. The witnesses come
-straight from the reference board. At $`n=80` we instead have $`m=68` and $`h=62`,
-so the witnesses travel one six-cell step before they are used. These two steps
-explain the endpoints of the finite ranges in the table.
+Iterating option translation from $`h` to $`m` carries the reference
+witness options to $`l+ju` and $`r+ju`. Adding $`ju` to the two
+inequalities at $`h` gives the witness inequalities for $`g_m^\tau`.
+Two further six-cell translations give the option sets at $`n` as
+those at $`m` translated by $`2u`. The lifting lemma identifies this
+cut with $`g_m^\tau+2u=C(W_n^\tau)`. Thus the assignment is exact and
+its six-cell step is the step of the true value. This induction is
+{name}`Xxoxxo.endpoint_periodicity_of_finite_checks`.
 
-# Recover the conjecture
+```lean
+example (n : ℕ) (e : Ends) (h : 28 ≤ n) :
+    value (family (n + 6) e) = value (family n e) + up :=
+  endpoint_periodicity_of_finite_checks
+    bounded_shift bounded_witnesses n e h
+```
 
-A nonempty row of $`t` whole blocks has length $`3t`, phase $`1`, left endpoint
-`x` and right endpoint `o`. If $`t\ge25`, dropping two blocks removes six cells and
-leaves a shorter row of the same type, well above the 28-cell threshold. Thus the
-value with $`t` blocks exceeds the value with $`t-2` blocks by $`u`. Meanwhile
+At the first induction length, $`n=74`, one has $`m=h=62` and $`j=0`.
+At $`n=80`, the same reference $`h=62` is used with $`m=68` and $`j=1`.
 
+# Whole repetitions
+
+For $`t>0`, the word $`(\mathtt{xxo})^t` has length $`3t`, phase $`1`,
+and endpoints $`\mathtt{x},\mathtt{o}`. This is
+{name}`Xxoxxo.repeatXXO_eq_family`. If $`t\ge25`, the shorter word with
+$`t-2` blocks still has length at least $`28`. Applying the endpoint
+theorem adds one up from $`t-2` to $`t`. The coefficient satisfies
 $$`\left\lfloor\frac{t+1}{2}\right\rfloor
   =\left\lfloor\frac{(t-2)+1}{2}\right\rfloor+1.`
 
-The last row of the table starts this recurrence for both parities. It includes the
-empty board, whose value is zero. This proves the formula for every $`t\in\mathbb N`.
+The checked values at $`0\le t\le24` start both parities. Consequently
+$`\operatorname{val}((\mathtt{xxo})^t)=\lfloor(t+1)/2\rfloor u
+=\lceil t/2\rceil u` for every $`t\in\mathbb N`. The proof from an
+arbitrary verified endpoint shift is {name}`Xxoxxo.repeats_of_endpoint_periodicity`.
+
+```lean
+example (t : ℕ) :
+    value (repeatXXO t) = ((t + 1) / 2) • up :=
+  repeats_of_endpoint_periodicity endpoint_periodicity t
+```

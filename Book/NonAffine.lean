@@ -12,97 +12,130 @@ open Verso.Genre.Manual.InlineLean
 #doc (Manual) "A path with no additive period" =>
 %%%
 tag := "no-affine-tail"
+file := "A-path-with-no-additive-period"
 %%%
 
-Put a single white stone between black arms of lengths $`n` and $`n+1`.
-Both arms grow by one at every step. The resulting path values have no
-eventual additive period, even if we are free to choose the period and the
-game added. The obstruction already appears when we compare boards of one
-fixed parity.
+*Theorem.* Let $`A_n` be the value of $`\mathtt{x}^n\mathtt{o}\mathtt{x}^{n+1}`.
+For every positive integer $`d`, every Conway game $`D`, and every cutoff
+$`N`, some $`n\ge N` satisfies $`A_{n+d}\ne A_n+D`. The obstruction comes
+from strict decrease of the successive gains at fixed arm parity.
 
-# First put white at an end
+```lean
+open Xxoxxo in
+example (d : Nat) (hd : 0 < d) (D : Game.{0}) (N : Nat) :
+    ¬ ∀ n ≥ N, value (oneWhite (n + d) (n + d + 1)) =
+      value (oneWhite n (n + 1)) + D :=
+  Xxoxxo.Robust.oneWhite_no_affine_tail d hd D N
+```
 
-On a path of $`a` black stones followed by one white, Left can remove the
-only white stone. Right has a single move that leaves white at the end of
-a black run shorter by one. Thus the value satisfies
-$`E_{a+1}=\{0\mid E_a\}`, with $`E_0=0`. This gives $`E_1=*`, $`E_2=u`,
-and in general $`E_{2k+1}=2ku+*` and $`E_{2k+2}=(2k+1)u`.
-{name}`Xxoxxo.oneWhite_end` proves both parities from actual captures.
-This also explains why a bound for local defects needs a mixed background.
-On the all-black path a single terminal color flip can have unbounded effect.
+# End-stone values
 
-The recurrence uses two presentations with short option lists,
+Let $`E_a` be the value of a white stone at the end of a run of $`a`
+black stones. For $`a>0`, Left's capture removes the only white stone.
+Right's capture leaves a shorter black run with an end white stone.
+Hence $`E_{a+1}=\{0\mid E_a\}` for $`a\ge0` and $`E_0=0`.
+In particular $`E_1=*` and $`E_2=u`.
+
+The recurrence uses the shortened stock presentations
 
 $$`ku=\{0\mid(k-1)u+*\}\quad(k\ge1),\qquad
 ku+*=\{0\mid(k-1)u\}\quad(k\ge2).`
 
-For the first, call the proposed cut $`P`. Induction and monotonicity in the
-right option give $`(k-1)u\le P`. For $`k\ge2`, all Left options of
-$`(k-2)u+*` lie strictly below $`(k-1)u`, using $`*<2u`, and the sole Right
-option of $`P` lies strictly above $`(k-2)u+*`. Hence $`(k-2)u+*\le P`.
-As this is a Right option of $`(k-1)u`, it rules out $`P\le(k-1)u`.
-This settles the comparison with the raw stock whose Left option is $`(k-1)u`.
+For the first identity, the case $`k=1` is the definition of up. At
+$`k\ge2`, the proposed cut $`P` is at least $`(k-1)u` by the induction
+hypothesis and monotonicity in the Right option. The Left options of
+$`(k-2)u+*` are below $`(k-1)u`, using $`*<2u`, and its value is strictly
+below the Right option of $`P`. Thus $`(k-2)u+*\le P`. This is a Right option
+of $`(k-1)u`, so it rules out $`P\le(k-1)u`. The raw sum of $`k` ups has
+Left option $`(k-1)u` and the same Right option as $`P`. Conway comparison
+and $`0\le(k-1)u` give equality.
 
-Adding a star to the shortened pure cut gives Left options $`*,ku` and Right
-options $`(k-1)u,ku`. At $`k=2` direct comparison gives $`\{0\mid u\}`.
-For the induction step the proposed cut lies above zero and above
-$`(k-1)u+*`, by the preceding star-bearing presentation and monotonicity.
-Consequently neither Left option obstructs the upper comparison. Star can
-reply to zero and $`ku` can reply to $`(k-1)u+*`. On the Right the smaller
-pure stock suffices. {name}`Xxoxxo.Robust.nsmul_up_presentation` and
-{name}`Xxoxxo.Robust.nsmul_up_add_star_presentation` contain the two inductions.
+For the second identity, adding a star to the shortened pure stock gives
+Left options $`*,ku` and Right options $`(k-1)u,ku`. At $`k=2` direct
+comparison gives $`\{0\mid u\}`. At $`k\ge3`, the proposed cut is at least
+$`(k-1)u+*` by induction and monotonicity, and at least zero because its
+Right option is positive. Star has the reply zero, and $`ku` has the
+reply $`(k-1)u+*`. Neither Left option of the displayed sum obstructs the
+comparison with the proposed cut. Its other comparison follows from
+$`0\le ku` and the shared Right option $`(k-1)u`.
 
-# Compare the two exits
+It follows from the recurrence that $`E_{2k+1}=2ku+*` and
+$`E_{2k+2}=(2k+1)u` for $`k\ge0`. This is also the single-recoloring
+example in the {ref "robust-clobber"}[graph-edit theorem].
 
-With white in the middle, Left still gets zero. Right chooses which arm
-to enter, giving the two end values just calculated. Write $`m=n-2` and fix
-the parity $`e` of the shorter follower. Set
+```lean
+#check Xxoxxo.Robust.nsmul_up_presentation
+#check Xxoxxo.Robust.nsmul_up_add_star_presentation
+#check Xxoxxo.oneWhite_end
+```
 
-$$`F_m=\{0\mid r_m,s_m\},\quad r_m=mu+e*,\quad s_m=(m+1)u+(1-e)*.`
+# Two-arm cuts
 
-Keep $`e` fixed when increasing $`m` in the comparisons below. Actual paths
-alternate between the two choices of $`e`.
-{name}`Xxoxxo.Robust.oneWhite_even_arms` and {name}`Xxoxxo.Robust.oneWhite_odd_arms`
-make this distinction explicit.
+In the middle-white position, a Left capture still gives zero. Right can
+enter either arm, leaving end-stone values $`E_{n-1}` and $`E_n`. Put
+$`m=n-2` and $`e=(n-1)\bmod2` for $`n\ge2`. Then $`A_n=F_m` for
 
-For $`m\ge2`, compare $`F_m` to pure stocks using their shortened presentations.
-The result is $`(m-1)u\le F_m\le(m+2)u`. For the lower bound, zero is a
-Left option of $`F_m` and neither Right option is at most $`(m-1)u`.
-For the upper bound one of the Right options of $`F_m` is at most
-$`(m+1)u+*`. The same lower comparison gives $`mu\le F_{m+1}`, strengthened
-to $`(m+1)u\le F_{m+1}` when $`e=1`. In particular the _pure_ Right option
-of $`F_m` is at most $`F_{m+1}`. This prevents $`F_{m+1}\le F_m`.
+$$`F_m=\{0\mid r_m,s_m\},\quad
+r_m=mu+e*,\quad s_m=(m+1)u+(1-e)*.`
 
-Now add one up to $`F_m`. The Right options inherited from the cut are exactly
-the two Right options of $`F_{m+1}`. Neither Left option, $`u` or $`F_m`,
-lies above $`F_{m+1}`. So $`F_m+u\le F_{m+1}`. Its extra Right option
-$`F_m+*` actually lies at most $`F_{m+1}`. Its two Left options fail to
-obstruct that comparison, and adding a star exchanges the parities on the
-two exits. This rules out equality.
-{name}`Xxoxxo.Robust.armCut_add_up_lt_succ` formalizes the strict step.
+For the following comparisons keep $`e` fixed while changing $`m`.
+The two parity formulas of the actual words are
+{name}`Xxoxxo.Robust.oneWhite_even_arms` and
+{name}`Xxoxxo.Robust.oneWhite_odd_arms`.
 
-# Why the successive gains cannot repeat
+For $`m\ge2`, the shortened stock presentations give
+$`(m-1)u\le F_m\le(m+2)u`. For the lower bound, the Left option zero rules
+out $`F_m\le0`, and neither Right option of $`F_m` is at most $`(m-1)u`.
+For the upper bound, one Right option of $`F_m` is at most
+$`(m+1)u+*`, the Right option of $`(m+2)u`. Similarly $`mu\le F_{m+1}`,
+with $`(m+1)u\le F_{m+1}` when $`e=1`. Therefore the pure Right option
+of $`F_m` lies at most $`F_{m+1}`, ruling out $`F_{m+1}\le F_m`.
 
-Put $`V=2F_{m+1}` and $`W=F_m+F_{m+2}`, with $`m\ge5`. Each Left option
-of $`W` is bounded by $`(m+4)u<2mu\le V`. Each Right option of $`V`
-is above the corresponding Right option of $`W` by the strict step.
-Thus $`W\le V`. To make this strict, look at the Right option
-$`X=r_{m+2}+F_m` of $`W`. Its two Left options lie below $`V` by the
-same bounds and the one-option presentations above. Subtracting $`X`
-from a Right option of $`V` gives either $`E=F_{m+1}-F_m-u>0` or
-$`E+u+*`. The second difference cannot be nonpositive, since that
-would imply $`u+*\le0`. Thus $`X\le V` and $`V\not\le W`.
+The two translated Right options of $`F_m+u` agree with those of
+$`F_{m+1}`. The reflexive comparison of $`F_m+u` with itself rules
+out any of its Right options being at most $`F_m+u`. Its Left options are $`u`
+and $`F_m`. The inequality $`u<mu\le F_{m+1}` and the obstruction
+from the pure Right option of $`F_m` rule out either Left option
+being at least $`F_{m+1}`. Therefore $`F_m+u\le F_{m+1}`.
 
-Subtracting the two middle terms says exactly that the successive
-differences $`F_{m+1}-F_m` strictly decrease. A sum of any fixed positive
-number of consecutive differences strictly decreases as we advance its
-starting index. If an additive period existed for the actual paths,
-composing it with itself would give an even period. Applying that even
-shift at two consecutive indices of the same parity would give the same
-sum twice, contradicting strict decrease.
+To see strictness, compare the extra Right option $`F_m+*` with
+$`F_{m+1}`. Its Left options are $`*` and $`F_m`. The first is
+strictly below $`F_{m+1}` by $`*<2u\le mu\le F_{m+1}`, and the
+second gives the same obstruction as before. The Right options of
+$`F_m+*` include $`s_m+*=r_{m+1}` and $`r_m+*\le s_{m+1}`.
+Each Right option of $`F_{m+1}` is at least one of these, so
+$`F_m+*\le F_{m+1}`. This rules out $`F_{m+1}\le F_m+u`, proving
+the strict comparison in {name}`Xxoxxo.Robust.armCut_add_up_lt_succ`.
 
-{docstring Xxoxxo.Robust.oneWhite_no_affine_tail}
+# Strict midpoint inequality
 
-The formal chain passes from {name}`Xxoxxo.Robust.armCut_strict_midpoint`
-to {name}`Xxoxxo.Robust.arm_span_decreases` before returning to actual
-words. [Midpoint comparisons](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/TwoArms.lean) · [Exclusion of all periods](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/NonAffine.lean)
+For $`m\ge5`, write $`V=2F_{m+1}` and $`W=F_m+F_{m+2}`. The Left options
+of $`W` are at most $`(m+4)u<2mu\le V`. Each Right option
+$`\rho_{m+1}+F_{m+1}` of $`V`, with $`\rho=r` or $`s`, lies above the
+Right option $`\rho_{m+2}+F_m` of $`W` by $`F_m+u<F_{m+1}`. This proves
+$`W\le V`.
+
+The Right option $`X=r_{m+2}+F_m` of $`W` witnesses strictness.
+Its Left options are $`r_{m+2}` and $`F_m`, both below $`V`.
+Subtracting $`X` from the Right options of $`V` gives
+$`E=F_{m+1}-F_m-u>0` and $`E+u+*`. The latter cannot be nonpositive
+because $`u+*` is incomparable with zero. The order test gives
+$`X\le V`, so $`V\le W` fails. In particular
+
+$$`F_{m+2}-F_{m+1}<F_{m+1}-F_m.`
+
+Summing the strict inequalities makes every fixed positive-length
+difference $`F_{m+d}-F_m` strictly decrease in $`m` past the threshold.
+An eventual shift for $`A_n` of length $`d` and increment $`D` would
+also give the even shift $`2d` with increment $`2D`. Restricting to
+one parity would then give the same difference for two consecutive
+indices of that parity, contradicting strict decrease.
+
+```lean
+#check Xxoxxo.Robust.armCut_strict_midpoint
+#check Xxoxxo.Robust.arm_span_decreases
+```
+
+The previous results keep the capture rule fixed. A
+{ref "rewarded-captures"}[game-valued reward] induces a map on values that
+transfers exact formulas and weak inequalities to the new rule.

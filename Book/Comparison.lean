@@ -9,71 +9,98 @@ import Xxoxxo.Affine.Comparison
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "What a finite certificate must prove" =>
+#doc (Manual) "Affine comparison from finite references" =>
 %%%
 tag := "affine-comparison"
+file := "What-a-finite-certificate-must-prove"
 %%%
 
-Suppose someone hands you a formula for the value of every board in an infinite family.
-A game value describes how a position behaves even in the presence of other games.
-Checking who wins on the first hundred boards would give very little information about
-that formula. A certificate uses the _options_ on a finite set of boards. Those options
-tell us which comparisons will continue to hold after any number of extensions.
+Let $`Q=\{L\mid R\}` be a finite cut of short game values. For a game $`S`, write
 
-# Two evaluations of the same move
+$$` Q(S)=\{l+S:l\in L\mid r+S:r\in R\}. `
 
-Write $`G_x` for the actual game at a state $`x` and $`C_x` for its proposed value.
-A legal move leaves a list of smaller states and may also leave a fixed game.
-For instance, if a capture leaves two fragments $`y,z`, its option has value
-$`G_y+G_z`. Evaluating the very same move at the proposed values gives $`C_y+C_z`.
-Collect these latter values for Left and Right into a _cut_
-$`Q_x=\{L_x\mid R_x\}`. Even at a reference board, $`C_x` and $`Q_x` have different
-definitions. Their comparison is one of the finite tests.
+The cut $`Q(S)` has the options obtained by moving in the $`Q` component of the disjunctive
+sum $`Q+S`. The sum also has moves in $`S`. An affine comparison needs to account for those
+moves before an equality of option sets can yield an equality of game values.
 
-In Lean, {name}`Xxoxxo.Affine.Move.eval` evaluates a single move with the supplied assignment.
-{name}`Xxoxxo.Affine.MoveSystem.cut` evaluates all legal moves. The two occurrences of
-`M.cut` in the theorem below use the same move system `M`.
+# Domination of increment moves
 
-# Compare an arbitrary board with a reference
+*Lemma (translation by a sum).* Let $`S` be a sum of copies of finitely many presented
+games $`K`. Suppose every Left option $`a` of each $`K` has a witness $`l\in L` with
 
-Set aside finitely many exceptional states. Each remaining $`x` must have a reference
-$`b` and a sum $`S` of allowed increments at $`b`. The requirement is
+$$` Q+a\le l+K. `
+
+Then $`Q+S\le Q(S)`. Dually, if each Right option $`a` has a witness $`r\in R` with
+$`r+K\le Q+a`, then $`Q(S)\le Q+S`. Both families of witnesses together give equality.
+
+A Left move in a particular copy of $`K` leaves $`Q+a+(S-K)`. Adding $`S-K` to the
+witness inequality shows that $`l+S` is at least as good for Left. This is a move in the
+cut component and remains available regardless of the other copies. Every Right move in
+$`Q(S)` is already a Right move in $`Q+S`. The two premises of cut monotonicity from
+{ref "play"}[Conway comparison] now give $`Q+S\le Q(S)`. Negating the games exchanges
+Left and Right and reverses the order, giving the dual statement. The proof uses the
+chosen option lists for the increments and works for positive, negative, and fuzzy increments.
+
+The Lean lemma takes the actual list of copies. Membership in that list is enough to
+reuse the witness for a given presentation at each occurrence.
+
+```lean
+open Xxoxxo.Affine in
+example (Q : Cut) (copies : List Cut)
+    (witness : ∀ K ∈ copies, Q.LowerWitness K) :
+    Q.value + Cut.total copies ≤
+      (Q.translate (Cut.total copies)).value :=
+  Q.value_add_le_translate copies witness
+```
+
+# A finite affine comparison theorem
+
+Let $`x` range over states with a well-founded relation on followers. There are finitely
+many moves at each state. Each move specifies a finite list of smaller states
+$`y_1,\ldots,y_k` and a fixed game $`h`. Its value under an assignment $`V` is
+$`h+\sum_j V_{y_j}`. Use $`G` for the actual values and $`C` for a proposal. Denote by
+$`Q_x` the cut obtained by evaluating the legal moves at $`x` with $`C`. Evaluating the
+same moves with $`G` gives a cut of value $`G_x`.
+
+*Theorem (affine lower bound).* Choose finite sets of exceptions and references, and a
+finite list of increment presentations at each reference. For every nonexceptional state
+$`x`, suppose some reference $`b` and some sum $`S` of its increments satisfy
 
 $$` C_x=C_b+S,\qquad L_x=L_b+S,\qquad R_x=R_b+S. `
 
-The last two equalities concern membership. Two moves producing equal games may coincide
-in the option set. The same reference can have several independent increments.
-A list of copies records their multiplicities in {name}`Xxoxxo.Affine.ReferenceCover`.
-There is no sign condition on the games in the list.
+Here $`L_x,R_x` are the options of $`Q_x`, and option equality concerns membership,
+allowing repeated values in the lists. The following finite tests imply $`C_x\le G_x`
+for all states.
 
-Here is the test for a lower bound. Check $`C_x\le G_x` on the exceptions and
-$`C_b\le Q_b` on the references. Choose a presentation for each possible increment $`K`.
-For _every_ Left option $`a` of $`K`, exhibit a Left option $`l` at the reference with
+1. Check $`C_x\le G_x` at each exception.
+2. Check $`C_b\le Q_b` at each reference.
+3. Check a Left witness $`Q_b+a\le l+K` for every Left option of every increment at that reference.
 
-$$` Q_b+a\le l+K. `
+For a nonexceptional state, the reference check and the translation lemma give
+$`C_x=C_b+S\le Q_b+S\le Q_b(S)=Q_x`. By induction, each proposed follower value is at
+most its actual value. Addition preserves these inequalities, including the fixed game
+in each move. Thus the proposed value of each move is at most the value of that same
+move in the actual game. The Left and Right premises of cut monotonicity both follow,
+giving $`Q_x\le G_x`.
 
-To see why the test works, play in one particular copy of $`K` inside $`Q_b+S`.
-The move to $`a` leaves $`Q_b+a+(S-K)`. The proposed witness remains available in the
-board component and leaves $`l+S`. Adding $`S-K` to the displayed inequality proves that
-Left does at least as well with the board move. For every Right move in the translated
-cut, Right has the identical move in the sum. The comparison rule now gives
-$`Q_b+S\le Q_x`. This is {name}`Xxoxxo.Affine.Cut.value_add_le_translate`.
+In Lean the comparison of cuts is a separate step. The hypothesis `smaller` contains
+exactly the comparisons supplied by well-founded induction.
 
-# Induct on the actual rules of play
+```lean
+open Xxoxxo.Affine in
+example {α : Type} (M : MoveSystem α) (x : α)
+    (C G : α → Game.{0})
+    (smaller : ∀ y, M.smaller y x → C y ≤ G y) :
+    (M.cut C x).value ≤ (M.cut G x).value :=
+  M.cut_value_mono x smaller
+```
 
-By induction each smaller proposed value is at most the actual value. Add these inequalities
-within each move. The comparison rule for cuts gives $`Q_x\le G_x`. Together the steps read
+The theorem {name}`Xxoxxo.Affine.lower` uses a {name}`Xxoxxo.Affine.ReferenceCover` for
+the choices of reference, copies, and translated option sets. For the upper bound,
+reverse the comparisons at the exceptions and references, and use Right witnesses.
+{name}`Xxoxxo.Affine.upper` permits a separate proposal and reference cover. Proving
+both bounds for one proposal yields {name}`Xxoxxo.Affine.exact_value`.
 
-$$` C_x=C_b+S\ \le\ Q_b+S\ \le\ Q_x\ \le\ G_x. `
-
-The chain appears in this order in the proof of the following declaration. Its `actual`
-argument identifies the game's usual recursive equation. Its `cover` argument supplies the
-reference, copies and option-set equalities.
-
-{docstring Xxoxxo.Affine.lower}
-
-For an upper bound, choose a Right witness $`r` for each Right option $`a` of $`K`, with
-$`r+K\le Q_b+a`. The comparisons at the exceptions and references reverse, as does the
-final induction. {name}`Xxoxxo.Affine.upper` can be applied with its own proposal and references.
-For a common proposal, the two inequalities yield equality by antisymmetry.
-{name}`Xxoxxo.Affine.exact_value` packages that argument.
+The local witnesses prove a uniform comparison for every number of copies. The
+{ref "bounded-strategies"}[bounded-strategy argument] keeps the same comparison
+of cuts and allows replies that use several moves before opening the cut.

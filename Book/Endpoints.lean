@@ -5,75 +5,78 @@ Authors: The xxoxxo contributors
 -/
 import VersoManual
 import Book.Diagram
+import Xxoxxo.Board
 
-open Verso.Genre Manual
-open Book
+open Verso.Genre Manual InlineLean
+open Book Xxoxxo
 
-#doc (Manual) "Twelve types of fragment" =>
+#doc (Manual) "Endpoint types and capture geometry" =>
 %%%
 tag := "endpoints"
+file := "Twelve-types-of-fragment"
 %%%
 
-A move can destroy the `xxo` pattern at a newly exposed end. In the example `xxx·xo` the
-left fragment ends in a black stone where the old path had a white one. Look one cell
-inward, though, and all surviving interior stones still follow the old pattern.
+# The endpoint theorem
 
-For a length $`n\ge2`, prescribe the first and last colors $`a,b` independently. For the
-interior, choose one of the three phases $`s=0,1,2` of $`p=(\mathtt{x},\mathtt{x},\mathtt{o})`.
-The word $`W_n^{s,a,b}` has $`a` at cell zero, $`b` at cell $`n-1`, and $`p(s+i-1)` at
-each interior cell $`i`, with the argument of $`p` taken modulo three. For instance,
-$`W_6^{1,\mathtt{x},\mathtt{o}}` is `xxoxxo`. There are twelve choices of
-$`\tau=(s,a,b)` at each length. Very short words can have several descriptions.
+Let $`p(i)` be periodic modulo three with $`p(0)=p(1)=\mathtt{x}` and
+$`p(2)=\mathtt{o}`. For $`n\ge2` and type $`\tau=(s,a,b)`, define $`W_n^\tau` by
+the endpoint colors $`a,b` and the interior colors $`p(s+i-1)` at indices
+$`1\le i\le n-2`. There are twelve type labels, with some coincident words
+at small lengths. For $`n\ge4`, the first two interior colors
+determine the phase. For example, $`W_6^{1,\mathtt{x},\mathtt{o}}=\mathtt{xxoxxo}`.
+The empty and singleton words have value zero. In Lean, {name}`Xxoxxo.family`
+constructs the word from its length and {name}`Xxoxxo.Ends`.
 
-Write $`g_n^\tau` for the value of this word. Our stronger theorem is
+```lean
+example : family 6 ⟨1, .x, .o⟩ = repeatXXO 2 := rfl
+```
 
-$$`g_{n+6}^\tau=g_n^\tau+u \qquad (n\ge28).`
+Write $`g_n^\tau=\operatorname{val}(W_n^\tau)`. The endpoint theorem asserts
 
-# Label first, prove later
+$$`g_{n+6}^\tau=g_n^\tau+u\qquad(n\ge28,\ \text{all }\tau).`
 
-The proof needs to shift options before it knows the values of all long words.
-Give each such word a _provisional value_ $`C`. At lengths below 28 use the true value.
-For $`n\ge 28` write $`n=n_0+6j` with $`28\le n_0\le33` and set
-$`C(W_n^\tau)=g_{n_0}^\tau+ju`. Words of length zero and one have label zero.
-Adding six to a length at least 28 therefore raises its label by $`u` by definition.
+To prove it, assign $`C(W_n^\tau)=g_n^\tau` below length $`28`. For
+$`n\ge28`, write $`n=h+6j` with $`28\le h\le33` and assign
+$`C(W_n^\tau)=g_h^\tau+ju`. The assignment gains one $`u` after each six-cell
+extension from length $`28`. Define $`\mathcal O_P(n,\tau)` to contain the sums
+$`C(V)+C(Z)` for the legal captures of player $`P` with fragments $`V,Z`.
 
-For player $`P` let $`\mathcal O_P(n,\tau)` contain $`C(V)+C(Z)` for each legal move
-with resulting fragments $`V,Z`. We will show that if $`n\ge62` then
+# Option translation
 
-$$`\mathcal O_P(n+6,\tau)=\{\,q+u:q\in\mathcal O_P(n,\tau)\,\}.`
+*Lemma.* For either player and all $`n\ge62`,
+$$`\mathcal O_P(n+6,\tau)=\{q+u:q\in\mathcal O_P(n,\tau)\}.`
 
-# Keep the capture, resize one fragment
+*Proof.* Put $`l=i` and $`r=n-1-i`, where $`i` is the source of a capture. A
+leftward capture changes the last cell of the left fragment. A rightward capture
+changes the first cell of the right fragment. In both cases the left interior
+has phase $`s`, and the right interior has phase $`s+i+1\bmod3`. The endpoint
+colors come from the surviving outer cells, the neighbors of the source, and
+the moving stone. The two fragments are again endpoint-family words, including
+the cases of length zero or one. The checked decomposition is
+{name}`Xxoxxo.mem_family_fragments`.
 
-Suppose a move starts at cell $`i` and goes one cell left or right. The fragment lengths
-are $`i` and $`n-1-i`. To grow the left fragment, move the source and the target six
-places to the right in the longer word. To grow the right one, leave them in place.
-In either case keep the direction of capture.
+To grow the left fragment, replace $`(n,i)` by $`(n+6,i+6)`. To grow the
+right fragment, replace it by $`(n+6,i)`. Keep the direction in either case.
+On the unchanged side every relevant distance to its outer endpoint is the
+same. On the grown side the source and target are away from the outer endpoint
+as soon as the shorter fragment has at least two cells. Index changes
+are multiples of three, so the relevant colors, the direction and the
+fragment types agree. The lemmas {name}`Xxoxxo.family_grow_left` and
+{name}`Xxoxxo.family_grow_right` prove these assertions for the source, the
+target, and the two new endpoint descriptions.
 
-For example, on the 62-cell word of type $`(1,\mathtt{x},\mathtt{o})` Left can move from cell 31 to
-cell 32. Six new cells on the left move the capture to cells 37 and 38. Six on the
-right keep the capture at 31 and 32.
+With phase $`1` and endpoints $`\mathtt{x},\mathtt{o}`, the source at index
+$`31` on a length-$`62` word can capture to index $`32`. Its fragments have
+lengths $`31` and $`30`. Either fragment can grow.
 
 :::resizedCapture
 :::
 
-Choose a fragment of length at least 28 to grow. The distances to the endpoint on the
-unchanged side stay fixed. On the resized side, even the target is far from the outer
-endpoint. Thus any endpoint involved in the capture uses the same prescribed color,
-and any involved interior cell keeps its color because the index changes by zero or six.
-In particular the same player has a legal capture.
-
-The left fragment retains interior phase $`s`. Its new last cell is the moved stone if
-the capture went left, or the old neighbor otherwise. The right fragment has phase
-$`s+i+1` modulo three and the corresponding rule for its first cell. Growing one side
-preserves both endpoint descriptions. On the unchanged side even a fragment of zero or
-one cell causes no difficulty. It follows that precisely one fragment label increases by
-$`u`.
-
-There is enough room to do this in both directions. On the shorter board the fragment
-lengths sum to $`n-1\ge61`, so one is at least 28. On the longer board they sum to
-$`n+5\ge67`, so one is at least 34. Shrinking that side by six leaves the required
-28 cells. This proves both inclusions of the option-set equality. Several moves can
-give the same sum, so equality of the sets is exactly what the argument needs.
-
-We have gained one $`u` on every option. To turn this into a statement about the whole
-game, we must also account for the moves that a player could make _in the added game_.
+Since $`l+r=n-1\ge61`, at least one fragment has length at least $`28`.
+Growing it translates its assigned value by $`u` and leaves the other summand
+fixed. Conversely, the two fragment lengths in the longer board sum to
+$`n+5\ge67`. One has length at least $`34` and can be shortened by six.
+The result is a legal capture on the shorter board, and its option value
+increases by $`u` when the fragment is restored. This proves both inclusions.
+{name}`Xxoxxo.optionValues_family_shift` expresses the equality in terms of
+membership, so several moves may yield the same option value.

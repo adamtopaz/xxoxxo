@@ -4,123 +4,161 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
-import Xxoxxo.Decorated.MarkedCounts
-import Xxoxxo.Decorated.CoordinateComparison
-import Xxoxxo.Decorated.FixedPeriod
 import Book.Diagram
+import Xxoxxo.Certificate
 import Xxoxxo.Decorated.Caps
-import Xxoxxo.Decorated.Fixed
-import Xxoxxo.Decorated.MarkedLayout
-import Xxoxxo.Decorated.Coordinates
+import Xxoxxo.Decorated.CoordinateComparison
 import Xxoxxo.Decorated.Finite
+import Xxoxxo.Decorated.FixedPeriod
+import Xxoxxo.Decorated.MarkedCounts
 
-open Verso.Genre Manual
-open Verso.Genre.Manual.InlineLean
+open Verso.Genre Manual InlineLean
+open Xxoxxo Xxoxxo.Decorated
 
-#doc (Manual) "What the ends remember" =>
+#doc (Manual) "Fixed decorations and independent blocks" =>
 %%%
 tag := "decorated-paths"
+file := "What-the-ends-remember"
 %%%
 
-Put two identical stones at each end of $`q^t`, where $`q=\mathtt{xxo}`. If the right
-cap is black, the board is worth $`\lceil t/2\rceil u` for either left cap. With a white
-right cap the usual coefficient is $`\lfloor t/2\rfloor`. Two white caps give zero
-through three blocks. At two blocks the difference is already visible. Choose a block
-count below to read all four words. The shaded letters are the caps.
+# A fixed-width family
+
+Fix a nonempty periodic background $`p` of length $`a` and a width
+$`M\ge1`. A board of length $`n\ge2M` has two prescribed lists of $`M`
+end colors and a phase for its periodic interior. There are $`a2^{2M}`
+labels. Shorter boards form a finite collection and can be represented by
+the end lists alone. If $`M\ge\max(|A|,|B|)`, the boards $`Ap^tB`
+have the same type for all sufficiently large $`t`. The first and last
+$`M` letters have stabilized, and the interior starts in the same phase
+relative to the start of $`p^t`. The checked count and uniform
+representation are {name}`Xxoxxo.Decorated.fixed_edges_card` and
+{name}`Xxoxxo.Decorated.exists_fixed_edges_repeat`.
+
+An interval of the parent word has its own periodic interior after
+trimming $`M` cells at each end. Those interior cells lie in the parent's
+periodic interior. A capture can change only a newly exposed endpoint
+of one of its fragments. This gives closure with arbitrary new end
+colors, as formalized by {name}`Xxoxxo.Decorated.decorated_split`.
+
+Suppose $`a\mid d` and $`T\ge2M+2`. A fragment of length at least $`T`
+can be lengthened by $`d` inside its periodic interior, away from both its
+end labels and the capture. The inverse applies from length $`T+d`.
+The two-fragment count gives option translation from $`B=2T+d` when
+the assigned values gain $`D` in each such step. With witness increment
+$`K=kD`, check the new lengths $`T+d\le n<B+kd` and both witnesses on
+$`B\le h<B+kd` for every type. The exact finite criterion is
+{name}`Xxoxxo.Decorated.fixed_width_period_of_checks`.
+If $`d=aj` for a positive integer $`j`, the length shift
+adds $`j` whole blocks in every fixed word $`Ap^tB` at the required
+lengths, by {name}`Xxoxxo.Decorated.fixed_repetitions_period`.
+
+# Exact values with two-stone caps
+
+*Theorem.* Let $`q=\mathtt{xxo}` and $`a,b\in\{\mathtt{xx},\mathtt{oo}\}`.
+The coefficient of $`u` in $`\operatorname{val}(aq^t b)` is given by
+the following table, for all $`t\ge0`.
+
+:::table +header (align := left)
+*
+  * Left cap
+  * Right cap `xx`
+  * Right cap `oo`
+*
+  * `xx`
+  * $`\lceil t/2\rceil`
+  * $`\lfloor t/2\rfloor`
+*
+  * `oo`
+  * $`\lceil t/2\rceil`
+  * $`0` for $`t\le3`, then $`\lfloor t/2\rfloor`
+:::
 
 :::Book.cappedBoards
 :::
 
-{docstring Xxoxxo.Decorated.capped_repeat_value}
+*Proof.* The relevant types form a smaller family than all width-two
+decorations. In addition to the twelve ordinary endpoint types, retain
+one intact cap with a far-end stone, or retain both intact caps. The
+core after a retained left cap starts at phase zero. A retained right
+cap can be read by reversal, with the reverse period `oxx` at phase two.
+This gives eight one-cap labels.
+The four two-cap types occur at lengths $`n=3t+4`. A fragment that keeps
+an intact cap retains its phase next to the cap, and a fragment that keeps
+only one of its stones uses that stone as an ordinary endpoint. No
+capture leaves both full caps in one fragment. The closure and reversal
+facts are {name}`Xxoxxo.Decorated.reachableCap_fragments` and
+{name}`Xxoxxo.value_reverse`.
 
-# Find a family closed under captures
+Use $`(T,d,D,k)=(28,6,u,2)` with $`2u=\{0\mid u+*\}`.
+At the forty new lengths $`34,\ldots,73` there are twenty ordinary
+or one-cap types at every length. Four additional types occur at each
+of the fourteen lengths congruent to one modulo three. The total is
+$`40\cdot20+14\cdot4=856` shifts. At lengths $`62,\ldots,67` there are
+$`6\cdot20+2\cdot4=128` boards and two witness comparisons per board.
+The ordinary cases use the original certificate. The other cases are
+{name}`Xxoxxo.Decorated.one_capped_shift_checks`,
+{name}`Xxoxxo.Decorated.two_capped_shift_checks`,
+{name}`Xxoxxo.Decorated.one_capped_witness_checks`, and
+{name}`Xxoxxo.Decorated.two_capped_witness_checks`.
 
-A capture through a decoration can leave a second exceptional letter near the new end.
-For general fixed words $`A,B`, take a width $`M\ge\max(1,|A|,|B|)`. Record the first
-and last $`M` letters and the phase of the periodic middle. With a background of length
-$`a` there are $`a2^{2M}` labels. Once enough copies intervene, $`Ap^tB` has a single
-fixed label as $`t` varies. {name}`Xxoxxo.Decorated.exists_fixed_edges_repeat` gives
-that label and {name}`Xxoxxo.Decorated.fixed_edges_card` counts the choices.
+Translation by $`u` gives the witness comparisons for the next six
+lengths. Compressing lengths modulo twelve above the reference window
+proves the six-cell shift from $`28` for the capped family. The
+$`96` checked values for $`0\le t\le23` start a two-block induction.
+Each step adds one up, and the exceptional white-cap boards lie among
+the initial values. This is {name}`Xxoxxo.Decorated.capped_family_periodicity`
+followed by {name}`Xxoxxo.Decorated.capped_repeat_value`.
 
-An interval in a board, trimmed by $`M` at both ends, lies inside the parent's periodic
-middle. A capture recolors only the new endpoint. These observations prove closure for
-all long followers, with shorter segments read literally. If a long fragment can grow
-by $`d` cells in phase, the insertion can be made away from its ends and the capture.
-With $`T\ge2M+2` and $`a\mid d`, the same two-fragment count gives $`B=2T+d`.
-{name}`Xxoxxo.Decorated.decorated_split` identifies the children of a legal capture and
-{name}`Xxoxxo.Decorated.fixedWidthWindow` packages the shifts for finite verification.
+```lean
+example : value (cappedRepeat 3 .o .o) = 0 := by
+  simpa using oo_capped_oo 3
 
-# Keep just the reachable caps
+example : value (cappedRepeat 4 .o .o) = 2 • up := by
+  simpa using oo_capped_oo 4
+```
 
-For two-stone caps we can check a smaller collection. The first kind is the familiar
-twelve ordinary endpoint types. The second retains one intact cap, one far-end stone,
-and interior phase zero or two. A right cap can be read from the other end. Reversing
-`xxo` gives `oxx`, which accounts for phase two. The third kind retains both caps and
-has length $`3t+4`. After a capture, neither fragment retains both full caps. In the formal proof {name}`Xxoxxo.Decorated.reachableCap_fragments` verifies
-closure using literal words, and {name}`Xxoxxo.value_reverse` justifies reflection.
+The threshold depends on the chosen family. For
+$`G_t=\operatorname{val}(\mathtt{x}q^t\mathtt{xox})` there are three strict
+inequalities $`G_{t+2}>G_t+u` at $`t=10,12,14`. The shorter lengths
+are $`34,40,46`. The three kernel checks are stated together as
+{name}`Xxoxxo.Decorated.cap_cutoff_failure`.
 
-The initial shifts run from length $`34` through $`73`. At each length there are
-$`12+8` ordinary or one-cap types. Four two-cap cases occur at each of the fourteen
-lengths congruent to one modulo three. This gives $`800+56=856` shifts. Similarly the
-six reference lengths have $`120+8=128` positions, each with a witness for each player.
-The existing ordinary-endpoint checks supply their portion of these totals. Translation
-by $`u` gives the next six references, exactly as in the original proof.
+# Several repeated blocks
 
-{name}`Xxoxxo.Decorated.capped_family_periodicity` now gives the shift at every length
-at least $`28`. The four displayed formulas need just the $`96` base values with
-$`0\le t\le23`. Increasing $`t` by two adds six stones and one $`u` in each row.
-The exceptional white-cap boards were all included among the bases.
+Consider $`A_0p_1^{t_1}A_1\cdots p_k^{t_k}A_k`. Mark each periodic
+cell by its block and phase, and mark each fixed cell by its decoration
+and location. After each capture the tags of either fragment trace an
+interval of the original layout, and only an endpoint color can change.
+The finite type records the retained fixed cells, the endpoint colors,
+and the phases at the ends of each retained periodic portion.
+{name}`Xxoxxo.Decorated.Marked.Capture.interval` proves the interval
+invariant. Erasing the marks gives the literal word by
+{name}`Xxoxxo.Decorated.Marked.erase_layout_repetitions`, and
+{name}`Xxoxxo.Decorated.Marked.lift_capture` identifies the corresponding
+ordinary moves.
 
-# A cutoff belongs to a family
+For each marked block separately, the counts in the two fragments sum
+to its original count less zero or one, according to the tag of the
+source. This is {name}`Xxoxxo.Decorated.Marked.Capture.blockCounts_split`.
+A long retained portion can be resized by a multiple of its period
+without changing an interface, a recolored endpoint, or the capture.
+If proposals gain $`D_i` upon such an insertion in coordinate $`i`,
+the evaluated option sets gain $`D_i` upon that extension of the
+parent. The theorem {name}`Xxoxxo.Decorated.Marked.layout_options_shift`
+requires at least $`2T_i+d_i` cells of the selected block and permits
+arbitrary lengths of the other blocks. More generally, with at most $`r` retained
+portions and at most $`c` lost cells in one coordinate, both directions
+work from $`rT+(r-1)d+c-r+1` when the corresponding local resizing
+operations are available.
 
-Try the left cap `x` and the right cap `xox`. At each of $`t=10,12,14` the value after
-adding two blocks _exceeds_ the old value plus $`u`. The shorter board in each pair
-already has more than $`28` cells. To reuse a threshold, we must prove its finite
-comparisons for the new family. The three strict tests have a single Lean statement.
-
-{docstring Xxoxxo.Decorated.cap_cutoff_failure}
-
-# Vary several blocks separately
-
-In $`A_0p_1^{t_1}A_1\cdots p_d^{t_d}A_d`, identical colors can belong to different
-blocks. Keep the marks when splitting a board. For one chosen block, a capture removes
-at most one of its stones and distributes the surviving stones between at most two
-intervals. A sufficiently long interval of that block can be resized in phase, away
-from the capture and the interfaces with other blocks. The other coordinates then
-retain their lengths. Fixed substrings, endpoint colors and boundary phases are finite
-data even as the lengths vary.
-
-In each coordinate below its threshold, keep its exact length. Above threshold, keep
-the first representative of its residue class and count the steps removed.
-{name}`Xxoxxo.Decorated.CoordinateWindow.compress` proves that the resulting vector is
-in a finite box and that both labels and option sets translate by the sum of those
-steps. Its conclusion produces precisely the stock needed by the
-{ref "bounded-strategies"}[finite strategy test].
-
-To see the move correspondence in Lean, start with
-{name}`Xxoxxo.Decorated.Marked.Capture.erase_mem_fragments` and
-{name}`Xxoxxo.Decorated.Marked.lift_capture`. They let us forget marks or recover
-them on an actual move. The two splice lemmas move a whole period on the long
-daughter while keeping the two captured cells together.
-{name}`Xxoxxo.Decorated.Marked.BlockInsertion.intervalType_eq` checks the unchanged
-finite profile. {name}`Xxoxxo.Decorated.Marked.layout_options_shift` then states
-the two-way option correspondence for a literal layout of fixed words and variable
-blocks. Its threshold is measured in cells of the chosen block, regardless of the
-lengths of the other blocks.
-
-
-Erasing the block labels recovers the literal concatenation of the chosen
-decorations and powers of the motifs. A capture erases exactly one source.
-Consequently the two daughters together have either the original count of
-cells from a given block or one fewer, according to the label on that source.
-{name}`Xxoxxo.Decorated.Marked.erase_layout_repetitions` and
-{name}`Xxoxxo.Decorated.Marked.Capture.blockCounts_split` are the two statements
-that transfer between the marked coordinates and the actual word.
-
-To use the finite box in a comparison, give each type its own coordinate
-window and verify the reference strategy at every point of the box. Induction
-on actual moves then carries the chosen inequality to every count vector.
-{name}`Xxoxxo.Decorated.CoordinateWindow.comparison_of_typed_box` assembles
-this reduction. For a single repeated block with fixed decorations,
-{name}`Xxoxxo.Decorated.fixed_repetitions_period` transfers the length shift
-to an identity on whole repetitions.
+For type $`\tau`, let coordinate $`i` have threshold $`B_i`, step
+length $`d_i`, and step game $`D_i`. For each long coordinate $`n_i`
+take representative $`b_i=B_i+((n_i-B_i)\bmod d_i)` with stock
+$`m_i=\lfloor(n_i-B_i)/d_i\rfloor`. A short coordinate retains its
+exact length with stock zero. Thus the references lie in a finite
+box, and the labels and option sets translate by
+$`\sum_i m_iD_i`. This is {name}`Xxoxxo.Decorated.CoordinateWindow.compress`.
+The middle comparison at every reference can be verified by a bounded
+stock strategy. With the checked exceptions, well-founded induction
+on captures gives the bound at every count vector, by
+{name}`Xxoxxo.Decorated.CoordinateWindow.comparison_of_typed_box`.

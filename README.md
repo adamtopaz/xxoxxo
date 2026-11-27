@@ -1,10 +1,10 @@
 # Robust Clobber and periodic games
 
-**[Read the illustrated proof and Lean companion](https://adamtopaz.github.io/xxoxxo/)**
+**[Read the research exposition and Lean proof companion](https://adamtopaz.github.io/xxoxxo/)**
 
 ## Main results
 
-* **Original conjecture.** A path of `t` copies of `xxo` is worth ⌈t/2⌉ copies of ↑.
+* **Original conjecture.** A path of `t` copies of `xxo` is worth ⌊(t + 1)/2⌋ copies of ↑.
   The four-touch proof derives this from boards through 67 cells. The original proof is also
   included. [Four-touch theorem](Xxoxxo/Robust/Original.lean) · [Original proof](Xxoxxo/Conjecture.lean)
 * **Effective stabilization.** Translate a cut's options by `nD` and subtract `nD` from the

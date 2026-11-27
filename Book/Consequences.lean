@@ -6,101 +6,162 @@ Authors: The xxoxxo contributors
 import VersoManual
 import Xxoxxo.Affine.Applications
 import Xxoxxo.Affine.EvenRuns
+import Xxoxxo.Affine.Finite.Exact
+import Xxoxxo.Affine.Finite.Lower
 import Xxoxxo.Robust.CycleGraph
 
-open Verso.Genre Manual
-open Verso.Genre.Manual.InlineLean
+open Verso.Genre Manual InlineLean
+open Xxoxxo Xxoxxo.Affine
 
-#doc (Manual) "Reading a periodic board" =>
+#doc (Manual) "Exact periods, cycles, and a lower bound" =>
 %%%
 tag := "affine-values"
+file := "Reading-a-periodic-board"
 %%%
 
-Changing one stone can change the whole game, even when the period has zero increment.
-Write $`p=\mathtt{xxoo}`. Place a white stone on the left of $`p^t` and the game is
-$`u`. Place a black stone on the right instead and it is $`-u`. Place both and it is
-$`*`, a first-player win. All three answers hold from the very first block.
+# Zero increments
 
-# How many positions determine a zero period?
+*Theorem.* For every phase and pair of endpoint colors, the `xxoo` family
+has period four from length $`6`, and the `xxxxoo` family has period six
+from length $`43`. The certificate uses a zero increment, whose empty
+option lists make both witness conditions vacuous.
 
-For `xxoo`, $`T=6` and $`d=4`. There are four phases and four pairs of endpoint colors.
-Ten new lengths, $`10` through $`19`, give $`160` identities. The zero game has a
-presentation with empty option lists, so there are no extra increment moves to answer.
-{name}`Xxoxxo.Affine.xxoo_endpoint_periodicity` extends the identities to all lengths.
-The values with an extra stone at one or both ends follow by reducing to one or two
-blocks. Their Lean names are {name}`Xxoxxo.Affine.xxoo_left_value`,
-{name}`Xxoxxo.Affine.xxoo_right_value` and {name}`Xxoxxo.Affine.xxoo_both_value`.
+:::table +header (align := left)
+*
+  * Background
+  * Seed threshold $`T`
+  * Period $`d`
+  * New lengths checked
+  * Endpoint types
+  * Equalities
+*
+  * `xxoo`
+  * 6
+  * 4
+  * 10 through 19
+  * 16
+  * 160
+*
+  * `xxxxoo`
+  * 43
+  * 6
+  * 49 through 97
+  * 24
+  * 1,176
+:::
 
-For `xxxxoo` the period is six from $`T=43`. The six phases give $`24` types, and the
-$`49` new lengths from $`49` through $`97` give $`1{,}176` identities.
-Define $`J(g)=\{0\mid g\}`. Prefixing the repeated word by a single white stone gives
-$`J(J(J(u+*)))` for every $`t\ge4`. The five directly checked values end at $`t=8`.
-A step from eight blocks to nine already starts on a board of length $`49`, beyond the
-threshold. The full statement is {name}`Xxoxxo.Affine.xxxxoo_left_value`.
+*Proof.* In each case the option threshold is $`B=2T+d`, and the checked
+new lengths run from $`T+d` through $`B+d-1`. At each length there are
+four endpoint color pairs and one phase per letter of the background.
+The certificates {name}`Xxoxxo.Affine.xxoo_zero_checks` and
+{name}`Xxoxxo.Affine.xxxxoo_zero_checks` give the finite identities.
+Applying the zero-increment window yields
+{name}`Xxoxxo.Affine.xxoo_endpoint_periodicity` and
+{name}`Xxoxxo.Affine.xxxxoo_endpoint_periodicity`.
 
-# A reply that explains why even runs vanish
+Put $`p=\mathtt{xxoo}`. For $`t\ge1` the following boards have fixed values.
+$$`\operatorname{val}(\mathtt{o}\,p^t)=u,\qquad
+\operatorname{val}(p^t\mathtt{x})=-u,\qquad
+\operatorname{val}(\mathtt{o}\,p^t\mathtt{x})=*.`
+Increasing $`t` by one preserves the type of each board and adds four cells.
+The checked seeds $`t=1,2` suffice because the length with two blocks is
+already at least six. The three inductions are
+{name}`Xxoxxo.Affine.xxoo_left_value`, {name}`Xxoxxo.Affine.xxoo_right_value`,
+and {name}`Xxoxxo.Affine.xxoo_both_value`.
 
-There is a second route to some of the zero values. A _run_ is a maximal block of stones
-of one color. Suppose the interior runs have even length and a singleton end run, if
-present, is black. After any opening capture by Black, the attacked white run still
-has a stone next to the target. White captures back onto the same target. The two
-vacancies isolate the last stone moved. On the source side the black run has shortened
-by one and become an end run. On the other side a white run has lost two stones. An
-outer white remainder is monochromatic and inert. A vanished white run exposes a black end.
-Thus the same condition holds on every active
-fragment. Induction on length puts their sum at most zero. Every Black opening has a
-White reply to a game at most zero, which is precisely what Conway comparison requires.
+For $`p=\mathtt{xxxxoo}` and $`J(g)=\{0\mid g\}`, the exact value is
+$$`\operatorname{val}(\mathtt{o}\,p^t)=J(J(J(u+*)))\qquad(t\ge4).`
+The checks at $`4\le t\le8` supply the seeds. The first extension from
+$`t=8` starts at length $`49`, so the period of six covers every subsequent
+repetition. This is {name}`Xxoxxo.Affine.xxxxoo_left_value`.
 
-Exchanging colors proves the reverse inequality for the color-reversed condition.
-When both end runs have length at least two, both inequalities apply.
-{name}`Xxoxxo.value_eq_zero_of_even_runs` gives the zero value. In particular, a string
-of repeated blocks $`\mathtt{x}^{2a}\mathtt{o}^{2b}` has value zero,
-by {name}`Xxoxxo.value_evenRunWord`.
+# Even runs
 
-# Close the path into a cycle
+*Proposition.* Suppose all interior runs of a word have even length and
+each singleton end run is black. Then its value is at most zero. Exchanging
+the colors gives the dual lower bound. In particular, if each end run has
+length at least two, the value is zero under the even-interior hypothesis.
 
-Number the stones of $`q^t`, $`q=\mathtt{xxo}`, cyclically. A capture leaves one vacancy
-and hence one path. Read that path from the recolored target, continuing in the direction
-of capture. Black always leaves $`\mathtt{x}\,q^{t-1}\mathtt{x}`. For $`t\ge2` White
-always leaves $`\mathtt{oxo}\,q^{t-2}\mathtt{xx}`. For one block White leaves `ox`, worth
-star. This orientation handles captures across the join and makes reflected moves give
-the same word. {name}`Xxoxxo.Affine.mem_cyclePaths_repeat` identifies _all_ legal options.
+*Proof.* After a Left opening, White can recapture at the same target from
+the attacked white run, which contained at least two stones. The two vacancies
+separate the recapturing stone from every remaining fragment. On the source side,
+the black run has lost one stone and any remainder is an end run. On the target
+side the white run has lost two stones. An interior run thus has even remainder,
+with a black end exposed if the remainder is empty. An outer white remainder
+is monochromatic. Every active fragment satisfies the original condition and
+has smaller length. Induction makes their sum at most zero, so each Left option
+has a Right reply at most zero. Conway comparison gives the upper bound.
+{name}`Xxoxxo.value_le_zero_of_even_white_runs` formalizes these replies.
+The two-sided proposition is {name}`Xxoxxo.value_eq_zero_of_even_runs`.
 
-Denote the two path values by $`l_t,r_t` and the cycle value by $`Z_t`. At $`t=10` the
-paths have $`29` cells. Both therefore gain $`u` when two more blocks are added. Four
-such steps translate the two options by $`4u=\{0\mid 3u+*\}`. It remains to check
+For example, every repetition of $`\mathtt{x}^{2a}\mathtt{o}^{2b}`
+has value zero for positive $`a,b`. Lean also covers zero block lengths,
+which give monochromatic words. This is {name}`Xxoxxo.value_evenRunWord`.
 
-$$` Z_h\le l_h+4u,\qquad r_h+4u\le Z_h+3u+* \qquad(10\le h\le17). `
+# Cyclic repetitions
 
-Together with the directly checked values at one through seventeen blocks, these eight
-pairs of inequalities cover every larger cycle. The two-block path is worth $`u`.
-Closing it into a circle gives the exceptional zero in the following theorem.
+*Theorem.* Let $`Z_t` be graph Clobber on a cycle colored by
+$`q^t`, where $`q=\mathtt{xxo}` and $`t\ge1`. Then
+$$`Z_t=\begin{cases}0&t=2,\\ \lceil t/2\rceil u&t\ne2.\end{cases}`
 
-{docstring Xxoxxo.Affine.xxo_cycle_value}
+*Proof.* For each legal capture, read the occupied path starting at the
+target and following the direction of the capture around the circle.
+Left always produces $`\mathtt{x}\,q^{t-1}\mathtt{x}`. Right produces
+$`\mathtt{oxo}\,q^{t-2}\mathtt{xx}` for $`t\ge2`, and `ox`, worth
+star, for $`t=1`. The orientation treats both directions and includes
+edges across the join. The surviving graph is that path by the occupied
+bijection in {name}`Xxoxxo.Robust.value_cycle`. The enumeration of the
+two option sets is {name}`Xxoxxo.Affine.mem_cyclePaths_repeat`.
 
-This calculation also describes the game on an actual cycle graph. After each
-capture, choose the new target as the first vertex of a path and enumerate the
-remaining occupied vertices around the circle, away from the vacancy. The map
-preserves colors and adjacency, including at the join. Thus
-{name}`Xxoxxo.Robust.value_cycle` identifies graph play with the cut of
-oriented path options for every word of length at least three, and
-{name}`Xxoxxo.Robust.xxo_graph_cycle_value` transfers the formula to that graph.
+Denote the two path values by $`l_t,r_t`. From $`t=10` both paths have
+length $`3t-1\ge29`. Increasing $`t` by two adds six cells with the
+same phases and endpoints, so both option values increase by $`u`.
+Thus $`t\mapsto t+8` translates the cut by $`4u=\{0\mid3u+*\}`.
+The references are $`10\le h\le17` and the witnesses are
+$$`Z_h\le l_h+4u,\qquad r_h+4u\le Z_h+3u+*.`
+These witnesses identify the cut at $`t=h+8j` with $`Z_h+j(4u)`.
+For $`t\ge18` the decomposition uses exactly one of the eight references,
+and its coefficient increases by $`4j`. The initial values at
+$`1\le t\le17` include the exception and supply all reference anchors.
+The finite data are
+{name}`Xxoxxo.Affine.cycle_base_checks` and
+{name}`Xxoxxo.Affine.cycle_witness_checks`. The certificate for the
+increment presentation is {name}`Xxoxxo.Affine.four_up_presentation`.
+The graph formula is {name}`Xxoxxo.Robust.xxo_graph_cycle_value`.
 
-# A lower bound for `xxxo`
+The six-cell cycle is the exception even though the corresponding path
+has value $`u`.
 
-Here a positive drift and a star occur in the same step. Set $`D=2u+*=\{0\mid u\}`
-and extend the actual values at lengths $`49` through $`56` by $`D` per eight cells.
-There are $`784` comparisons $`C\le G` below the option threshold $`106`.
-For the eight reference lengths $`106,\ldots,113` and sixteen endpoint types, check
-$`C_h\le Q_h` and exhibit one Left option with $`Q_h\le l+D`. The inductive argument
-now compares every proposed value with the true value.
-{name}`Xxoxxo.Affine.xxxo_endpoint_lower` is this all-types result.
+```lean
+example : cycleValue (repeatXXO 2) = 0 := by
+  simpa using xxo_cycle_value 2 (by decide)
+```
 
-For a whole number of blocks, let $`a_t=t` for odd $`t` and $`a_t=t-1` for even $`t`.
-Add a star to $`a_tu` precisely when $`t\bmod4` is one or two. This lower bound and
-the proposal both increase by $`2u+*` in passing from $`t` to $`t+2`, since two stars
-cancel. The checks at $`t=13,14` lie on seed lengths $`52,56`, so the induction compares
-the explicit bound with the _proposal_ at all later lengths. Composing with the preceding
-comparison gives the result for the true value.
+# The lower bound for `xxxo`
 
-{docstring Xxoxxo.Affine.xxxo_whole_lower}
+Set $`T=49`, $`d=8`, and $`D=2u+*=\{0\mid u\}`. Extend the actual
+seeds at lengths $`49,\ldots,56` by $`D` per step. The two-fragment
+threshold is $`B=106`. For lengths $`57\le n\le105` the sixteen
+endpoint types give $`784` initial comparisons $`C\le G`.
+At each of the $`128` references $`106\le h\le113`, check
+$`C_h\le Q_h` and find a Left option $`l` with $`Q_h\le l+D`.
+The chosen increment has sole Left option zero, which accounts
+for this witness inequality. These hypotheses give $`C\le G`
+for all lengths and all endpoint types. The Lean statements are
+{name}`Xxoxxo.Affine.xxxo_initial_checks`,
+{name}`Xxoxxo.Affine.xxxo_reference_checks`, and
+{name}`Xxoxxo.Affine.xxxo_endpoint_lower`.
+
+*Corollary.* For $`t\ge1` put $`a_t=t` if $`t` is odd and
+$`a_t=t-1` if $`t` is even. Put $`\epsilon_t=1` when
+$`t\bmod4\in\{1,2\}` and zero otherwise. Then
+$$`\operatorname{val}((\mathtt{xxxo})^t)\ge a_tu+\epsilon_t*.`
+
+*Proof.* The first fourteen bounds are checked directly in
+{name}`Xxoxxo.Affine.xxxo_whole_checks`. In particular, $`t=13,14`
+give lengths $`52,56`, at which the proposal is the actual value.
+Increasing the block count by two adds $`2u+*` to the proposal.
+It adds two to $`a_t` and reverses the star parity, hence also adds
+$`2u+*` to the explicit bound using $`*+*=0`. The two parity
+inductions compare the bound with the proposal. Composition with
+$`C\le G` gives {name}`Xxoxxo.Affine.xxxo_whole_lower`.

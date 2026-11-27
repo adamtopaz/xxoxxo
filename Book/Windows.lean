@@ -9,86 +9,105 @@ import Xxoxxo.Affine.PathTest
 import Xxoxxo.Affine.Original
 import Xxoxxo.Affine.Octal
 
-open Verso.Genre Manual
-open Verso.Genre.Manual.InlineLean
+open Verso.Genre Manual InlineLean
+open Xxoxxo Xxoxxo.Affine
 
-#doc (Manual) "Finding a finite window" =>
+#doc (Manual) "Finite windows for affine periodicity" =>
 %%%
 tag := "affine-windows"
+file := "Finding-a-finite-window"
 %%%
 
-A reference is useful only if every sufficiently large board can reach one. In a splitting
-game, a counting argument often supplies that reduction. The part that depends on the
-rules of play is whether a long fragment can actually be resized.
+# Local splitting
 
-# A long fragment in both directions
+*Proposition.* Suppose a move removes at most $`c` cells and distributes
+the survivors over at most $`r` fragments, where $`r,T,d\ge1`. Pad the
+fragment list with zero lengths. Assume a fragment of length at least $`T`
+can be extended by $`d` cells in a legal move of the same player, preserving
+the fragment types, the other fragments, and any fixed summand. Assume the
+inverse operation when the longer fragment has length at least $`T+d`.
+Suppose the assignments satisfy $`C_\tau(m+d)=C_\tau(m)+D` for $`m\ge T`.
+Then the evaluated option sets at length $`n+d` are those at length $`n`
+translated by $`D` whenever
+$$`n\ge B=rT+(r-1)d+c-r+1.`
 
-Suppose a move removes between one and $`c` cells and leaves at most $`r` fragments.
-Give unused slots length zero. Suppose we can lengthen one fragment by $`d` once it has
-length $`T`, preserving the move's legality, player, fragment types and other summands.
-Suppose also that the operation can be undone on any fragment of length at least $`T+d`.
-A proposed value that gains $`D` on that fragment gains $`D` on the entire move.
+*Proof.* At length $`n` the total surviving length is at least $`n-c`.
+The bound implies $`n-c>r(T-1)`, so some fragment can grow. Adding $`D`
+to its assigned value adds $`D` to the whole option. Conversely,
+$`n+d-c>r(T+d-1)` gives a fragment that can shrink in a move at length
+$`n+d`. Its proposed value differs from that of the shortened fragment
+by exactly $`D`. This proves the two inclusions. The statement in terms
+of membership is {name}`Xxoxxo.Affine.split_coordinate_options_shift`.
 
-The reverse direction sets the threshold. On the board of length $`n+d`, if every
-remaining fragment had length at most $`T+d-1`, the survivors would have total length
-at most $`r(T+d-1)`. We can rule this out as soon as
+For a finite impartial octal code, the slots are the two resulting heaps,
+and $`c` is the length of the code, equal to the largest allowed removal
+size when the last digit is nonzero. A longer retained heap remains
+nonempty under shortening to length at least $`T\ge1`. Thus the same code
+digit authorizes the move, including its number of nonempty heaps.
+Taking $`D=0` gives a sufficient test for equality of Grundy values
+$`g(n+d)=g(n)` for $`T\le n<2T+d+c-1`. Sum of the two heap values is
+nim-sum. This is {name}`Xxoxxo.Affine.Octal.guy_smith`. Its consequence with
+$`T\le n<2T+d+c` is the customary Guy–Smith window, as stated by
+{name}`Xxoxxo.Affine.Octal.guy_smith_of_classical_window`.
+[Siegel, Theorem 2.4](https://library.slmath.org/books/Book70/files/1006.pdf)
 
-$$` n+d-c>r(T+d-1),\qquad
-    n\ge rT+(r-1)d+c-r+1. `
+# Periodic interiors on paths
 
-At this length the shorter board also has a fragment that can grow.
-Thus every option on either board has a partner on the other. Lean's
-{name}`Xxoxxo.Affine.split_options_shift` states the result as an equivalence for membership
-of an arbitrary option value. Its `grow` and `shrink` hypotheses describe the two operations
-on actual moves.
+Fix a nonempty background $`p` of length $`a`. A type records two end colors
+and a phase for the first interior cell. If a capture at index $`i` leaves
+fragments of lengths $`i,n-1-i`, their interior phases are respectively
+the parent phase $`s` and $`(s+i+1)\bmod a`. A daughter of length zero or
+one can have several endpoint and phase descriptions. One representative
+suffices, since the assigned value depends on the word. A period extension with
+$`a\mid d` grows the left fragment by changing the source to $`i+d`, or
+grows the right fragment by keeping the source at $`i`. Allow $`T\ge2`.
+The source and target keep their colors because distances to the
+unmodified end stay fixed, and an interior index changes by a multiple
+of $`a`. The fragment types agree for the same reason. The inverse selects
+the corresponding source on the shorter word, giving the two directions
+of {name}`Xxoxxo.Affine.pathOptions_family_shift`.
 
-For a finite octal game the two slots are heaps and $`D=0`. The number of code
-digits bounds the removal size $`c` and equals its maximum when the final digit is nonzero. Adding impartial games corresponds to nim-sum of their Grundy values.
-The theorem {name}`Xxoxxo.Affine.Octal.guy_smith_of_classical_window` states the classical
-test for a literal octal code. {name}`Xxoxxo.Affine.Octal.guy_smith` sharpens its window by
-one heap size using the counting inequality above. [Siegel, Theorem 2.4](https://library.slmath.org/books/Book70/files/1006.pdf)
+Here $`r=2` and $`c=1`, so $`B=2T+d`. For the original path parameters
+$`T=28` and $`d=6`, the option threshold is $`62`.
 
-# Keep the endpoints when shortening a path
+```lean
+example : splittingThreshold 2 28 6 1 = 62 := rfl
+```
 
-Fix a nonempty word $`p` and a step $`d` divisible by its length. A path type records two
-endpoint colors and the phase of the _first interior cell_. A capture from cell $`i`
-splits a length-$`n` path into lengths $`i` and $`n-1-i`. To grow the left fragment, move
-the source to $`i+d`. To grow the right fragment, keep the source at $`i`. In both cases
-the direction of capture stays the same. Divisibility preserves the interior colors.
-The shorter resized fragment has at least two stones, so its endpoint and the stone
-next to the source retain their roles. {name}`Xxoxxo.Affine.pathOptions_family_shift` proves
-the resulting option correspondence.
+For $`n\ge T`, put $`h=T+((n-T)\bmod d)` and
+$`j=\lfloor(n-T)/d\rfloor`. If $`G_\tau(n)` is the actual value of the
+type, the proposed value is
+$$`C_\tau(n)=G_\tau(h)+jD.`
+Below $`T` take the actual value. In the literal word construction of the
+seed, keep the first $`h-1` stones and the original last stone, so both
+end colors agree with type $`\tau`. At lengths below $`T+d` the
+assignment is already exact. These are {name}`Xxoxxo.Affine.seedWord` and
+{name}`Xxoxxo.Affine.pathProposal_step`.
 
-Here $`r=2` and $`c=1`, so the option sets begin to translate at $`B=2T+d`.
-The proposed _values_ begin their shift earlier, at $`T`. For $`n\ge T`, put
-$`h=T+((n-T)\bmod d)`. Keep the first $`h-1` stones and the original last stone to
-obtain the seed word. Then set
+# Verification with a stock of increments
 
-$$` C(n)=G(h)+\left\lfloor (n-T)/d\right\rfloor D. `
+Let $`k\ge1` and choose a presentation of $`K=kD`. For every type, check
+the actual value shift at new lengths $`T+d\le n<B+kd`. At each
+reference length $`B\le h<B+kd`, check both witness conditions for
+$`K` in the actual cut. The initial shifts identify $`C` with
+$`G` through $`B+kd-1`. All fragments of each reference have smaller
+length, so these same checks identify its proposed and actual cuts.
+Each length $`n\ge B+kd` has a unique expression $`h+jkd` with
+$`B\le h<B+kd`. The label and both option sets translate by $`jK`.
+The comparison theorem gives the exact shift for all $`n\ge T`.
+This is {name}`Xxoxxo.Affine.path_period_of_checks`.
 
-For $`n<T` take the actual value. Keeping the last stone ensures that the seed has
-the same type even when its right endpoint disagrees with the periodic background.
-This is the literal word operation in {name}`Xxoxxo.Affine.seedWord`.
-{name}`Xxoxxo.Affine.pathProposal_step` proves its shift for each endpoint type.
+For a lower bound it suffices to check $`C\le G` below $`B`, and then
+$`C_h\le Q_h` and the Left witnesses at the references, where $`Q_h`
+uses the proposed fragment values. The upper bound uses reversed
+inequalities and Right witnesses. These are
+{name}`Xxoxxo.Affine.path_lower_of_checks` and {name}`Xxoxxo.Affine.path_upper_of_checks`.
 
-# Choose a convenient increment presentation
-
-It can be cheaper to check witnesses for $`K=kD` than for $`D` itself. The reference
-lengths then run from $`B` through $`B+kd-1`. Each larger length has the form $`h+jkd`
-for exactly one such $`h`. The option geometry supplies $`j` copies of $`K` in the
-{ref "affine-comparison"}[comparison theorem].
-
-For exact values, check consecutive value shifts through $`B+kd-1` and both witnesses at
-the references. The shift checks identify the proposal with the actual value on all
-shorter fragments, hence also identify the proposed cut with the actual cut at each
-reference. {name}`Xxoxxo.Affine.path_period_of_checks` concludes the period of the actual game.
-For a lower bound, checking $`C\le G` below $`B` and $`C_h\le Q_h` plus the Left witnesses
-at the references suffices. This is {name}`Xxoxxo.Affine.path_lower_of_checks`.
-
-The original `xxo` argument takes $`T=28`, $`d=6` and $`k=2`. Its certificate supplies
-witnesses at lengths $`62` through $`67`. The next six references have the same options
-and values translated by $`u`, which preserves each witness inequality. This gives another
-proof of the original theorem using the same finite checks. The specialized proof is
-in the {ref "verification"}[first part of the book].
-
-{docstring Xxoxxo.Affine.xxo_endpoint_periodicity_via_affine}
+For `xxo`, take $`(T,d,D,k)=(28,6,u,2)`. The original certificate checks
+the shifts through $`73` and the witnesses for $`62\le h\le67`.
+At $`68\le h\le73` the witness options and the board value are the
+translates by $`u` of the ones six cells shorter. Adding $`u`
+preserves both witness comparisons. This supplies the full
+twelve-length window and proves the original period as an application
+of the general theorem. The final specialization is
+{name}`Xxoxxo.Affine.xxo_endpoint_periodicity_via_affine`.

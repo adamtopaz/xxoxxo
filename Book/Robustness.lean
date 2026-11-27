@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
-import Xxoxxo.Robust.GraphPath
 import Xxoxxo.Robust.MixedMotifs
 import Xxoxxo.Robust.OneWhite
 import Xxoxxo.Robust.OrderUnit
@@ -12,273 +11,260 @@ import Xxoxxo.Robust.OrderUnit
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "What survives a change of board?" =>
+#doc (Manual) "Stability under graph edits" =>
 %%%
 tag := "robust-clobber"
+file := "What-survives-a-change-of-board___"
 %%%
 
-Consider two ways to alter a long row of `xxo` blocks. Add six stones in phase, or
-flip the color of one stone halfway along the row. The first operation eventually
-adds exactly one up, $`u=\{0\mid *\}`, where star is $`*=\{0\mid0\}`. The second
-can change the legal captures on both sides of the flipped stone. A bound in
-Conway order controls the change even in sums with other games.
+Write $`u=\{0\mid *\}` for up and $`*=\{0\mid0\}` for star. An edit to a
+periodic path can change the legal captures. The bound below controls its
+effect in Conway order, so it also applies in the presence of any other game.
 
-# Start from the occupied graph
+# Graph Clobber
 
-View a position as a finite set of occupied vertices of a host graph together
-with the color at each occupied vertex. A capture uses an edge between opposite
-colors. It deletes the source and repaints the target. The vacated vertex will
-never take part in play again. The two directions on a bichromatic edge give
-one move to each player. This remains true after every capture, so a position
-and all its followers are _dicot_.
+A position consists of a finite occupied set in a simple graph and a color at
+each occupied vertex. A capture carries the mover's stone across an edge to
+an occupied vertex of the opposite color, vacating the source. The two
+directions on a bichromatic edge give one move to each player. This remains
+true at every follower, so the position is dicot. The occupied count bounds
+the birthday of the game tree.
 
-In Lean, {name}`Xxoxxo.Robust.Legal` records the source, target, colors and
-adjacency. {name}`Xxoxxo.Robust.form` builds the game tree by recursion on the
-occupied count. {name}`Xxoxxo.Robust.value` passes to the game value, where two
-different trees can be equal. Relabeling the occupied vertices preserves the
-value by {name}`Xxoxxo.Robust.value_congr`.
+*Lemma.* The value of a position with $`b` occupied vertices lies between
+$`-3bu` and $`3bu`. Values add over disconnected occupied parts.
 
-If the occupied vertices split into two parts with no edge between them, every
-capture occurs entirely in one part. The same separation holds afterward.
-Induction identifies the options with those of a disjunctive sum. Applying
-this to the two sides of a vacancy proves {name}`Xxoxxo.Robust.value_path`,
-which identifies the graph and word evaluators on every occupied path.
+_Proof._ For the upper bound, present $`ku` as $`k` separate ups, with Left move
+to $`(k-1)u` and Right move to $`(k-1)u+*` when $`k>0`. At birthday zero the
+game is zero. At birthday $`j>0`, induction bounds every Left option of the
+dicot by $`3(j-1)u<3ju`. Its Right options are nonempty, and one of them is at
+most $`3(j-1)u`, below the stock's Right option $`(3j-1)u+*` since
+$`2u+*>0`. Conway comparison gives the upper bound and negation gives the
+lower bound. Lean also proves the birthday estimate $`(j+2)u` in either
+direction by comparing against a stock in the presence of a nimber.
 
-{docstring Xxoxxo.Robust.value_eq_add_restrict}
+For additivity, a capture acts entirely in one occupied part. After the
+capture the parts are still separated, so induction on occupation identifies
+the options with those of the disjunctive sum. On a path, the vacancy
+separates both surviving intervals. This identifies graph play with the
+word evaluator.
 
-# Bound the value of a dicot
+```lean
+example (w : Xxoxxo.Word) :
+    Xxoxxo.Robust.value (Xxoxxo.Robust.pathGraph w.length)
+      (Xxoxxo.Robust.pathPosition w) = Xxoxxo.value w :=
+  Xxoxxo.Robust.value_path w
+```
 
-The birthday of a graph game tree is at most its occupied count. For a dicot
-of birthday $`b`, both $`-3bu` and $`3bu` are bounds. To see the upper bound,
-present $`ku` as $`k` separate ups. For $`k>0`, the Left option is $`(k-1)u`
-and the Right option is $`(k-1)u+*`. At birthday zero the game is zero.
-For $`b>0`, induction bounds every Left option by $`3(b-1)u<3bu`.
-The dicot also has a Right option of value at most $`3(b-1)u`. That option
-is below $`(3b-1)u+*` because $`2u+*>0`. These comparisons give the upper
-bound by the Conway cut test. Negation gives the lower bound.
+# Periodic references and edit charge
 
-Lean bounds a dicot of birthday at most $`b` by $`b+2` ups in either
-direction, using comparison with a stock of ups in the presence of a nimber.
-{name}`Xxoxxo.Robust.birthday_form_le_card` and
-{name}`Xxoxxo.Robust.graph_value_bound` give the estimates for an occupied
-graph, including the empty position.
-[Birthday bounds](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/GraphBound.lean)
+*Theorem.* Start with a disjoint union of reference paths. Each uses a
+two-color motif $`i` containing both colors and of length at most $`p`.
+For every length $`n`, including zero and one, and every phase and choice
+of endpoint colors, assume its value $`H_i(n)` satisfies
 
-# Bound the change from one reference surgery
+$$`
+-M_i u\le H_i(n)-\lfloor n/d_i\rfloor D_i\le M_i u,
+\qquad -c_i u\le D_i\le c_i u,\qquad d_i\ge1.
+`
 
-Start with disjoint clean reference paths. Each path uses a nonconstant
-two-color motif $`i` of length at most $`p`. Let $`H_i(n)` be the value of
-one such path of length $`n`, with any phase and either color at each end.
-For a positive step length $`d_i` and an increment $`D_i`, assume
-
-$$`-M_i u\le H_i(n)-\lfloor n/d_i\rfloor D_i\le M_i u,
-\qquad -c_i u\le D_i\le c_i u.`
-
-The estimate includes paths of length zero and one, both of value zero.
-A common exact step and increment across all endpoint types give the residual
-bound once finitely many normalized seed values have been bounded.
-
-Erasing one reference vertex leaves fragments with total length $`n-1`.
-The sum of their length quotients is either the parent's quotient or one
-less. The parent and the two fragments contribute three residuals, and
-the newly exposed endpoints may take either color. Thus the reference
-sum changes by at most $`Eu` in either direction, where
-$`E=\max_i(3M_i+c_i)`. Any uniform upper bound on that maximum works.
-{name}`Xxoxxo.Robust.split_within_of_residual` proves the estimate for one
-split. {name}`Xxoxxo.Robust.PathMotif` records the hypotheses for each motif.
-[Reference surgery](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/PathSurgery.lean)
-
-# Charge the edits
-
-Make the actual graph by recoloring reference vertices and adding edges.
-The two positions begin on the same occupied set. Put $`L=p+2`. Charge
-each changed color for its closed radius-$`L` ball in the occupied actual
-graph. Charge each added edge for the union of the balls about its
-endpoints. Count an edge mark once. A vertex in several mark regions
-contributes once to each region. Write $`r` for the sum, $`G` for the
-actual value, and $`H` for the sum of the reference values. The bound is
+Take a uniform bound $`E\ge 3M_i+c_i` for all motifs. Form an actual graph
+on the same occupied set by changing colors and adding edges. Set
+$`L=p+2`. Charge each changed color the size of its closed radius-$`L` ball
+in the occupied actual graph. Charge each added edge the size of the
+union of the balls at its endpoints. Count an edge mark once and count
+a vertex separately for each mark that charges it. If $`r` is the resulting
+charge, $`H` is the sum of clean reference values, and $`G` is the actual
+value, then
 
 $$`H-Cr\,u\le G\le H+Cr\,u
 \qquad\text{for }C\ge\max(2E,E+3).`
 
-To keep the occupied sets aligned after an actual capture, erase its
-source from both positions. If the capture uses a reference edge, repaint
-the target in both positions. The target is a newly exposed endpoint
-of a reference path. On an added edge, leave the target's reference
-color as it was. This reference surgery stays in the clean family and
-has the bound just proved.
+The formal reference graph is a subgraph of a consecutively numbered path.
+Each reference interval has a motif label, constant along its edges.
+Only interior colors are prescribed. The actual graph may add an edge
+between any two vertices.
 
-Deleting a vertex cannot shorten distances. On a reference-edge move,
-any color discrepancy at the source disappears and a discrepancy at the
-target is repainted away. An old mark whose region contains the deleted
-source either disappears or loses that vertex from its region. On an
-added-edge move, the used edge disappears. If its target gains a color
-mark, the target's new ball lies in the old union for the edge with the
-source removed. The charge therefore stays the same or decreases. It
-drops by at least one if the source lies in a mark region or the capture
-uses an added edge. {name}`Xxoxxo.Robust.editCharge_capture` proves both
-statements.
-[Charge under captures](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/ChargeMove.lean)
+```lean
+#check Xxoxxo.Robust.periodic_network_stability
+```
 
-# Find a move that lowers the charge
+# Repair and comparison
 
-Work in a connected actual component with at least one mark and a
-bichromatic edge. Choose a shortest walk from any marked vertex or endpoint
-of a marked edge to any vertex incident to a bichromatic edge. If the walk
-had length at least $`L`, its last $`L` vertices would be distinct and free of
-marks, since starting at any later mark would shorten it. The edges along
-this interval would be reference edges, and all its vertices would have
-the same color, since reaching a bichromatic edge any earlier would also
-shorten it. The reference colors would agree with the actual ones. After
-discarding the two ends of the interval, at least $`p` consecutive reference
-cells remain. They include a full period and therefore both colors.
+*Reference surgery.* Erase the source of an actual capture from the
+reference as well. If the capture uses a reference edge, repaint its
+target, which is an endpoint after deletion. For a capture
+across an added edge, leave the target's reference color unchanged.
+The source interval splits into two intervals with the original motif
+label. Each surviving interior still follows that motif, with its
+phase determined by its starting index. The endpoint freedom allows
+the repainting and any newly exposed colors. The two fragment lengths
+sum to $`n-1`. Flooring their quotients separately
+loses zero or one increment. With three residuals, the reference value
+changes by at most $`(3M_i+c_i)u` in either direction.
 
-The walk consequently has length at most $`L-1`. Both ends of the
-bichromatic edge it reaches are within distance $`L` of the chosen mark.
-The two players can capture in opposite directions across that edge.
-Each player therefore has a capture whose source lies in a mark region.
-{name}`Xxoxxo.Robust.repair_moves_exist` gives this argument.
+*Charge.* Removing a vertex cannot shorten a distance. On a reference-edge
+capture the source disappears and the target receives the same color in
+both positions. Surviving marks can only lose vertices from their regions.
+On an added-edge capture, the target can acquire a new color mark. Its new
+ball fits inside the disappearing edge's old region with the source removed.
+Thus charge never increases. It strictly decreases if the edge was added
+or the source lay in any marked region.
 
-If the connected actual component is monochromatic, take a shortest
-walk from the marks to any occupied vertex. The same interval argument
-applies, now because the actual component has just one color. Thus the
-mark regions cover every occupied vertex. The actual value is zero,
-and the birthday estimate bounds the reference value by $`3ru` in
-either direction. In Lean this terminal case needs only $`C\ge3`, which
-follows from $`C\ge E+3`.
-{name}`Xxoxxo.Robust.covered_of_monochrome` gives the covering argument.
-[Shortest paths and repair](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/Repair.lean)
+*Repair moves.* In a marked connected component with a bichromatic edge,
+minimize the path length over all pairs consisting of a mark center and a
+vertex incident to a bichromatic edge. Mark centers are changed vertices
+and endpoints of added edges. A shortest path of length at least $`L`
+would end with $`L` distinct vertices containing no mark center, since
+starting at a center in the suffix would shorten the path. Consecutive
+vertices in that suffix must have the same actual color, since an earlier
+bichromatic edge would give a shorter path to such a vertex.
+The suffix uses only reference edges and its colors agree with the
+reference. Discarding the two ends leaves a full period containing both
+colors, a contradiction. The path has length at most $`L-1`, so both ends
+of the bichromatic edge it reaches belong to the same marked region.
+Each player has a capture across this edge that strictly decreases charge.
 
-# Match the options
+In a marked monochromatic component, fix an arbitrary vertex and
+minimize the path length to it over all mark centers. The same suffix
+argument works because all actual colors already agree. Thus every vertex
+belongs to a marked region. The actual value is zero, and the reference
+has at most $`r` occupied vertices, so the dicot bound gives the estimate
+with $`C\ge3`.
 
-Induct on the occupied count to show $`G\le H+Cr\,u`. Both values and the
-charge add across different actual components. An unmarked component
-agrees with its reference. A marked monochromatic component has the
-bound just proved. The remaining case is a marked connected component
-in which both players have moves. Its charge is positive.
+```lean
+#check Xxoxxo.Robust.editCharge_capture
+#check Xxoxxo.Robust.repair_moves_exist
+```
 
-A capture along a reference edge with matching endpoint colors has a
-partner in the other graph. Its reference surgery is exactly that
-partner's capture. Induction and the nonincrease of charge bound the
-actual follower by the reference follower plus $`Cr\,u`. For Conway
-comparison, every Left option of $`G` needs a greater or equal Left
-option of $`H+Cr\,u`, and every Right option of $`H+Cr\,u` needs a
-smaller or equal Right option of $`G`. The matching captures give these
-comparisons for both players. Use repair for the remaining options.
+*Option comparison.* Induct on occupied count to show $`G\le H+Cr\,u`.
+Every reference edge is also an actual edge. Restricting to the occupied
+actual components therefore splits the reference as well. The restrictions
+keep its intervals and colors, and the charge and both values add across
+the components.
+An unmarked component agrees with its reference, and a marked terminal
+component satisfies the preceding bound. In a mixed marked component,
+$`r>0`. A capture using a reference edge with matching colors at both endpoints
+matches a capture in the other position. Induction bounds the actual
+follower by the reference follower plus $`Cr\,u`.
 
-* An unmatched Left capture in the actual graph uses an added edge or
-  touches a color discrepancy. In the latter case the source is at
-  distance at most one from that mark. In both cases the charge drops.
-  By induction the option is at most $`H+(E+C(r-1))u`.
-  Match it with the Left move to $`H+(Cr-1)u` in the up stock.
-  The requirement $`C\ge E+3` also gives the needed $`C\ge E+1`.
-* An unmatched Right capture in the reference gives an option worth at
-  least $`H-Eu` before adding the stock. Use a Right repair move in the
-  actual graph, of value at most $`H+(E+C(r-1))u`. The condition
-  $`C\ge2E` puts the repair below the reference option plus $`Cr\,u`.
-* The Right move in the up stock gives $`H+(Cr-1)u+*`. The same repair
-  is at most $`H+(Cr-3)u` by $`C\ge E+3`, so $`2u+*>0` gives the
-  comparison.
+To compare the cuts, dominate each Left option of $`G` by a Left option of
+$`H+Cr\,u`, and find a smaller or equal Right option of $`G` for each Right
+option of the sum. Matched captures take care of both requirements on
+their respective sides. Three cases remain.
 
-Negating both cuts exchanges Left and Right and gives the lower bound.
-{name}`Xxoxxo.Robust.StabilityData.stability` is the cut induction.
-{name}`Xxoxxo.Robust.ReferenceModel.graph_edit_stability` supplies the
-graph instance. {name}`Xxoxxo.Robust.periodic_network_stability` builds
-the reference model by numbering the clean paths consecutively in an
-ambient path with the edges between them omitted. The actual graph may
-add any edges.
-[Graph comparison](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/GraphStability.lean) · [Periodic hypotheses](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/PathNetworks.lean)
+* An unmatched actual Left capture uses an added edge or touches a
+  changed color. The source is within one edge of the discrepancy in the
+  latter case. Its charge drops, so its value is at most
+  $`H+(E+C(r-1))u`. The Left move in the up stock gives $`H+(Cr-1)u`,
+  which suffices since $`C\ge E+1`.
+* An unmatched reference Right capture has value at least $`H-Eu` before
+  adding the stock. An actual Right repair move has value at most
+  $`H+(E+C(r-1))u`. It is below the translated reference option by
+  $`C\ge 2E`.
+* The Right move in the stock gives $`H+(Cr-1)u+*`. The same repair
+  is at most $`H+(Cr-3)u` by $`C\ge E+3` and hence below that option.
 
-# Lengthen the reference paths
+Negating both cuts exchanges the players and gives the lower bound.
+Lean packages each pair of residual and drift bounds in
+{name}`Xxoxxo.Robust.PathMotif`. The construction
+{name}`Xxoxxo.Robust.periodicNetworkModel` verifies closure under surgery
+and restriction, the surgery error, and the monochromatic run bound.
+{name}`Xxoxxo.Robust.ReferenceModel.graph_edit_stability` combines these
+with the graph charge and repair lemmas to apply
+{name}`Xxoxxo.Robust.StabilityData.stability`.
+[Graph comparison](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/GraphStability.lean)
 
-If the maximum occupied degree is $`\Delta`, a radius-$`L` ball has at most
-$`(\Delta+1)^L` vertices. With $`k` color marks and $`s` edge marks, the
-charge is at most $`(\Delta+1)^L(k+2s)`. Replacing the edges of a fixed
-finite graph by independently lengthened periodic chains gives one reference
-path per chain interior and one singleton per junction. The degree, the
-number of reference paths, and the number of edges needed to join them
-all stay bounded. With one bounded residual per path, the value stays
-within a fixed number of ups of the sum
-$`\sum_j\lfloor n_j/d_{i_j}\rfloor D_{i_j}`, where path $`j` has length
-$`n_j` and motif $`i_j`. The estimate gives an error of $`o(N)u` in either
-direction along a bounded-degree sequence with these same motifs, $`N` occupied
-vertices, and $`o(N)` reference paths and marks.
-{name}`Xxoxxo.Robust.reference_pieces` identifies the reference components.
-{name}`Xxoxxo.Robust.network_increment_estimate` combines their residuals
-with the degree bound. {name}`Xxoxxo.Robust.sublinear_network_error`
-gives the sublinear bound for the error count.
-[Network bounds](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/NetworkRate.lean)
+# Uniform and sublinear errors
 
-For `xxo`, Lean checks the residual on seeds through length $`33` and
-extends it by the six-cell shift. {name}`Xxoxxo.Robust.residual_bounds`
-gives $`d=6`, $`D=u`, $`M=4` and $`c=1`. Take $`E=13`, $`C=30` and $`L=5`. A radius-five
-ball on a path has at most eleven vertices, so $`k` color changes cost
-at most $`330ku` in either direction. For fixed words $`A,B`, choose the
-reference phase to agree with the repeated core of $`A(\mathtt{xxo})^tB`.
-Only the $`m=|A|+|B|` decoration cells can disagree. The reference length
-is $`3t+m`, so its floored length quotient differs from $`\lceil t/2\rceil`
-by at most $`\lceil m/6\rceil+1`. With the four-up residual, the final error
-is at most $`(330m+\lceil m/6\rceil+5)u`.
-{name}`Xxoxxo.Robust.xxo_word_stability` and
-{name}`Xxoxxo.Robust.decorated_xxo_bound` give the two estimates.
-{name}`Xxoxxo.Robust.xxo_sublinear_leading` gives the unchanged leading
-term and eventual positivity when the number of recolorings is sublinear
-in the growing path length.
-[Explicit xxo bounds](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/XXOStability.lean)
+At maximum occupied degree $`\Delta`, a radius-$`L` ball has at most
+$`(\Delta+1)^L` vertices. Thus $`k` recolorings and $`s` added edges cost
+charge at most $`(\Delta+1)^L(k+2s)`. On a fixed finite graph whose edges
+are replaced by independently lengthened periodic chains, take each chain
+interior and each singleton junction as a reference path. Both the number
+of paths and the degree are bounded, and only boundedly many joining
+edges are needed. The value stays within a fixed number of ups of
+$`\sum_j\lfloor n_j/d_{i_j}\rfloor D_{i_j}`, with one residual per reference
+path of length $`n_j` and motif $`i_j`. For fixed motifs, bounded degree,
+and $`o(N)` reference paths and edits on $`N` occupied vertices, the same
+argument gives an $`o(N)u` error bound in both directions.
 
-# Hold density fixed and change the leading rate
+```lean
+#check Xxoxxo.Robust.network_increment_estimate
+#check Xxoxxo.Robust.sublinear_network_error
+```
 
-The motifs `xxo` and `xxxxoo` both have black density $`2/3`. A row of
-whole `xxo` blocks has a leading rate of one up per six cells. Every
-whole-block `xxxxoo` path has value zero by the even-run theorem.
-Joining two such paths requires at most one added edge. At length
-$`N=6m` with $`m>0`, choose $`j=\lfloor\lambda m\rfloor` for any $`0\le\lambda\le1`.
-Take $`2j` copies of `xxo` and $`m-j` copies of `xxxxoo`. The joined path
-still has black density exactly $`2/3`, and its value differs from
-$`\lfloor\lambda N/6\rfloor u` by at most $`29376u` in either direction.
-The bound is uniform in $`m` and $`\lambda`.
-{name}`Xxoxxo.value_evenRunWord` gives the zero value, and
-{name}`Xxoxxo.Robust.mixed_motifs_fraction` gives the joined estimate.
-[Mixed motifs](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/MixedMotifs.lean)
+For `xxo` the finite residual checks through length $`33` and the six-cell
+shift give $`d=6`, $`D=u`, $`M=4`, and $`c=1`. Use $`E=13`, $`C=30`, and
+$`L=5`. A radius-five ball on a path has at most eleven vertices, so $`k`
+recolorings cost at most $`330ku`. In particular a sublinear number of
+recolorings preserves the leading rate and gives eventual positivity.
 
-The two-color hypothesis matters when finding repair moves. An all-black
-path has value zero. Recolor its final stone white. For $`n\ge2`, the value
-becomes $`(n-2)u+((n-1)\bmod 2)*`. The effect of this one recoloring grows
-with the path. {name}`Xxoxxo.oneWhite_end` gives the end-stone formula.
+*Corollary.* For arbitrary fixed words $`A,B` and $`m=|A|+|B|`, the value
+of $`A(\mathtt{xxo})^tB` differs from $`\lceil t/2\rceil u` by at most
+$`(330m+\lceil m/6\rceil+5)u` in either direction.
 
-# Measure the error in ups
+_Proof._ Choose the reference phase to agree throughout the repeated core.
+At most $`m` colors change. The clean reference has length $`3t+m` and is
+within $`4u` of $`\lfloor(3t+m)/6\rfloor u`. The two integer coefficients
+$`\lfloor(3t+m)/6\rfloor` and $`\lceil t/2\rceil` differ by at most
+$`\lceil m/6\rceil+1`. Combining the three bounds gives the claim.
 
-For natural numbers $`m,n` with $`n>0`, the ratio $`m/n` bounds $`V`
-if $`-mu\le nV\le mu`. The order-unit seminorm is
+```lean
+#check Xxoxxo.Robust.decorated_xxo_bound
+```
+
+# Rates at a fixed color density
+
+Both `xxo` and `xxxxoo` have black density $`2/3`. The
+{ref "affine-values"}[even-run result] gives value zero on every whole-block
+`xxxxoo` path. For $`N=6m>0` and $`0\le\lambda\le1` put
+$`j=\lfloor\lambda m\rfloor` and join $`2j` copies of `xxo` to $`m-j` copies
+of `xxxxoo`. The two reference values sum to $`ju`. Joining them adds at
+most one edge.
+
+The six-cell zero shift for `xxxxoo`, starting at length $`43`, reduces
+every endpoint value to a board of length at most $`48`. Thus $`M=144`
+suffices by the graph birthday bound and its drift is zero. The mixed
+estimate uses $`p=6`, $`E=432`, and $`C=864`. The added edge charges at
+most $`34` vertices, as each radius-eight ball has size at most $`17`.
+Consequently the joined word has black density exactly $`2/3` and lies
+within $`29376u` of $`\lfloor\lambda N/6\rfloor u`. The bound is uniform in
+$`\lambda` and $`m`.
+
+```lean
+#check Xxoxxo.Robust.mixed_motifs_fraction
+```
+
+The condition that each motif contains both colors is essential. Flipping
+the last stone of an all-black path of length $`n\ge2` changes value zero
+to $`(n-2)u+((n-1)\bmod2)*`. The
+{ref "no-affine-tail"}[end-stone calculation] also gives an example where a
+path has no eventual additive period.
+
+# The order-unit seminorm
+
+For natural numbers $`m,n` with $`n>0`, the ratio $`m/n` is a witness for
+$`V` when $`-mu\le nV\le mu`. Define
 
 $$`\lVert V\rVert_u=\inf\{\,m/n\mid n>0,\ -mu\le nV\le mu\,\}.`
 
-For witnesses $`m_1/n_1` on $`V` and $`m_2/n_2` on $`W`, multiply
-the first pair of inequalities by $`n_2` and the second by $`n_1` and
-add them. The resulting witness for $`V+W` has denominator $`n_1n_2` and
-numerator $`m_1n_2+m_2n_1`. Taking the infima gives the triangle
-inequality. The birthday bound makes the seminorm finite on every short
-dicot. Lean takes the infimum in the extended nonnegative reals, so a game
-without a rational witness has seminorm infinity. The game $`1` is one
-example, since every finite stock of ups is below $`1`. The seminorm is
-unchanged by negation and scales by $`k` when a game is repeated $`k` times.
-Its value on up is one, and its value on star is zero because two stars cancel.
+To add witnesses $`m_1/n_1` and $`m_2/n_2` for two games, scale by the
+opposite denominators and add the inequalities. Their sum has a witness
+with denominator $`n_1n_2` and numerator $`m_1n_2+m_2n_1`. Taking the infima
+gives the triangle inequality. The result is invariant under negation and
+homogeneous under natural multiplication. The birthday bound gives a
+finite seminorm for every short dicot. The infimum is taken in the extended
+nonnegative reals, where an empty witness set gives infinity. Thus the
+seminorm of $`1` is infinite, since every finite stock of ups lies below
+$`1`. The seminorm of up is one and that of star is zero, since two stars cancel.
 
-The network bound itself gives a witness with denominator one, so
+The graph stability theorem gives a witness at denominator one, yielding
 $`\lVert G-H\rVert_u\le Cr`.
-{name}`Xxoxxo.Robust.upSeminorm_add_le` proves the triangle inequality.
-{name}`Xxoxxo.Robust.upSeminorm_nsmul` gives scaling,
-{name}`Xxoxxo.Robust.upSeminorm_short_dicot_lt_top` gives finiteness, and
-{name}`Xxoxxo.Robust.Within.upSeminorm_sub_le` converts the two-sided
-comparison to a seminorm estimate.
-[Order-unit seminorm](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/OrderUnit.lean)
 
-# What an exact comparison needs
+```lean
+#check Xxoxxo.Robust.upSeminorm_add_le
+#check Xxoxxo.Robust.Within.upSeminorm_sub_le
+```
 
-The network argument bounds the change in the entire game. To prove an
-exact shift, compare options. Once the two fragments together have
-enough cells, six cells can be inserted in one fragment away from the
-capture. The longer board's options then agree with the options obtained
-by translating the shorter cut. A separate game argument determines the
-value of that cut. The {ref "affine-comparison"}[comparison theorem]
-and the {ref "four-touches"}[four-touch proof] give two ways to do it.
+On some branching graphs, structural invariants yield
+{ref "branching-graphs"}[exact values] in place of an error bound.
