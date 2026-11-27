@@ -1,4 +1,4 @@
-# Clobber and affine periodicity
+# Robust Clobber and periodic games
 
 **[Read the illustrated proof and Lean companion](https://adamtopaz.github.io/xxoxxo/)**
 
@@ -33,7 +33,8 @@ open Xxoxxo
 | [Affine](Xxoxxo/Affine.lean) | Comparison, local splitting, the Guy–Smith criterion, path and cycle applications, and even runs |
 | [Decorated](Xxoxxo/Decorated.lean) | Bounded strategy comparison, coordinate windows, and decorated paths |
 
-The manuscripts are [the original conjecture](xxoxxo_proof.tex),
+The organizing manuscript is [*Robust Clobber and limits of partizan games*](robust_clobber.tex).
+Its foundations are [the original conjecture](xxoxxo_proof.tex),
 [affine periodicity](affine_periodicity.tex), and [decorated periodicity](decorated_periodicity.tex).
 The Verso chapters pair the mathematical argument with declarations from the compiled library.
 

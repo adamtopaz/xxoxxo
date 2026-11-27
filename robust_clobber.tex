@@ -1,0 +1,944 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor,listings}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Robust Clobber and limits of partizan games}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\word}[1]{\text{\texttt{#1}}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\game}[2]{\{\,#1\mid #2\,\}}
+\colorlet{codegray}{black!4}
+\lstset{language=Python,basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,backgroundcolor=\color{codegray},
+  frame=single,framerule=0pt,framesep=6pt,xleftmargin=6pt,xrightmargin=6pt}
+\title{Robust Clobber and limits of partizan games}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a complete finite comparison test for translated cuts
+along \(\uparrow\), which gives another proof of the
+\(\word{xxoxxo}\) conjecture. The test also shows that normalized
+translated cuts have limits in outcome profiles, even when their
+values never stabilize as short games. A separate stability
+theorem bounds the change in Clobber value caused by color
+defects and added graph edges in periodic path models. It gives
+unconditional additive asymptotics for arbitrary fixed
+decorations and for networks of independently lengthened
+periodic paths. We also give an exact family on branching trees.
+\end{abstract}
+
+\section{Complete comparison of translated cuts}
+
+All games are short normal-play partizan games unless otherwise
+stated. Write \(u=\uparrow=\game{0}{*}\) and
+\(*=\game{0}{0}\). For finite sets of game values \(L,R\), let
+\[
+        Q_n=\game{L+nD}{R+nD},\qquad B_n=Q_n-nD .
+\]
+Adding a game to an option set means adding it to each element.
+Write \(o(G)\) for the two winning flags for Left, one for each
+starting player. A game is zero precisely when the second player
+wins. Increasing a game in Conway order can only increase its
+Left winning flags. These facts follow from the definition of
+the normal-play order by comparison in disjunctive sums.
+
+\begin{theorem}[Effective stabilization]\label{thm:stable}
+Suppose \(D>0\), and all options of a chosen presentation of
+\(D\) lie in a finite subgroup \(T\) of game values. Assume
+each element of \(T\) has a chosen short presentation whose
+followers have values in \(T\). For every short game \(A\),
+\[
+                         o(B_n-A)
+\]
+is eventually constant, with a computable cutoff. Thus the
+universal comparison \(A+nD\le Q_n\), its reverse, and
+equality are decidable for a fixed \(A,L,R,D\). This applies
+to \(D=u\) with \(T=\{0,*\}\), and also to
+\(D=\game{0}{*m}\) for any nonzero finite nimber \(*m\).
+\end{theorem}
+
+\begin{proof}
+We can choose the canonical representatives of \(T\) for
+the hypothesis about followers. Indeed removing dominated
+options and bypassing reversible ones only uses existing
+follower values. In those representatives a move within
+\(T\) strictly lowers birthday. Alternatively, one can use
+any fixed system of representatives with that property.
+
+First fix a game \(H\). Compute a Boolean row for a stock
+\(jD\) consisting of the two Left winning flags of
+\(F+jD+\gamma\) for every follower \(F\) of \(H\), including
+\(H\), and every \(\gamma\in T\). Within one row, moves in
+\(F\) and \(\gamma\) only use lower birthdays. A move on one
+copy of \(D\) reads the preceding row with torsion coordinate
+\(\gamma+D^P\), where \(D^P\) is its resulting option value.
+For \(j>0\) there is a single deterministic rule to compute a
+row from its predecessor. The rows are componentwise
+nondecreasing because \(D>0\). If a row has \(w\) bits, a
+repeated row is therefore found within \(w+1\) transitions
+and is fixed forever. This effectively finds thresholds for
+all comparisons of the form \(o(H+jD+\gamma)\).
+
+Now fix \(n\), and form rows for \(0\le j\le n\), with two
+flags for each game
+\[
+                  Q_n+F-jD+\gamma ,
+\]
+where \(F\) ranges over the followers of \(-A\) and
+\(\gamma\in T\). A move in the cut leaves
+\(q+F+(n-j)D+\gamma\), for \(q\in L\) or \(R\) according
+to the player moving. Call these finitely many exit flags
+\(I(n-j)\). By the first calculation their input vector
+\(I(i)\) is constant for \(i\ge C\) for a computable common
+\(C\). For \(j>0\), moves in \(-jD\) again read the
+preceding row, now with torsion coordinate
+\(\gamma-D^P\) for the corresponding option of \(-D\).
+Thus the row update depends only on its predecessor and
+\(I(n-j)\).
+
+For \(n\ge C\), row zero is fixed because it uses the fixed
+input \(I(n)\). Until row \(n-C\) the update is also fixed.
+These rows are componentwise nonincreasing, since adding
+\(-D\) decreases the game. They consequently reach a fixed
+row after at most one more transition than the number of bits.
+The final \(C\) inputs \(I(C-1),\ldots,I(0)\) are the same for
+every \(n\). This proves the effective stabilization of the row
+at \(j=n\), hence of \(o(B_n-A)\).
+\end{proof}
+
+Without positivity of \(D\), the same computation gives
+effective eventual periodicity. Pure-stock rows under
+a fixed finite-state update eventually cycle. The exit
+flags are therefore periodic past a computable threshold.
+Fix \(n\) modulo a common input period and group the
+early transitions into full periods. Each group applies
+the same finite-state map, whose iterates eventually
+cycle. The remaining suffix is fixed, so the output
+is eventually periodic.
+
+In the common signed-up case, an increment
+\(k_i u+\eta_i\), with \(k_i\in\mathbb Z\) and \(\eta_i\)
+a finite nimber, can be combined with any number of other
+such increments. Their sum is \(zu+\eta\), where \(z\) is a
+linear function of the multiplicities and \(\eta\) is
+determined by parity. For each torsion value \(\eta\),
+apply Theorem~\ref{thm:stable} on the nonnegative side after
+adding \(\eta\) to \(L,R,A\). For negative \(z\), negate the
+comparison and interchange the Left and Right options.
+The resulting comparisons are constant on each of the two
+tails in \(z\), with a finite middle. Restricting the
+multiplicities to an effectively given semilinear set
+therefore still gives an effective universal comparison
+test, by testing its intersections with these finitely
+many linear conditions and parity classes.
+
+There is also a complete finite test with independently
+varying positive increments for dicot data. Suppose
+each \(D_i>0\) has a presentation with only nimbers as
+options, and \(A,L,R\) are dicot, with \(L\ne\varnothing\).
+For any dicot presentation \(G\) of birthday \(b\), finite
+nimber \(N\), and such a \(D\), one has
+\[
+                            (b+2)D+G+N>0 .
+\]
+Indeed \(D\) has a Left option zero. With at least one
+copy of \(D\) and a nimber, Left wins moving first by
+removing the nimber if nonzero, or playing in \(D\)
+otherwise. With two or more copies Left also wins second
+when \(G\) is terminal, since a Right move leaves a nimber
+and at least one copy. For nonterminal \(G\), a Left
+opening in \(G\) invokes the birthday induction. If Right
+opens in \(G\), the induction applies to its follower.
+If Right opens in the nimber or a copy of \(D\), Left
+replies in \(G\), with at least \(b+1\) copies remaining,
+within the bound for the smaller birthday.
+
+For the comparison with shift \(\sum_i m_iD_i\), take \(b\)
+to be the largest birthday among \(q+F\) for options
+\(q\) of the untranslated cut and followers \(F\) of \(-A\).
+Once \(b+2\) copies of any one \(D_i\) have been used,
+every cut exit is positive. The residual nimbers combine
+into a nimber, and every other \(D_i\) contributes a
+nonnegative multiple. Left can immediately open the cut,
+and a Right move either opens a positive exit or gives
+Left a turn. Thus each multiplicity can be clipped at
+\(b+2\) for both comparisons.
+
+\subsection*{Application to the original conjecture}
+
+For mixed Clobber cuts the following simpler bound makes the
+computation small. Suppose \(D=u\), \(L\ne\varnothing\), and
+for some \(b\ge1\)
+\begin{equation}\label{eq:touch}
+        q+F+bu>0,\qquad q+F+bu+*>0
+\end{equation}
+for every \(q\in L\cup R\) and every follower \(F\) of \(-A\).
+Compare \(Q_n-A-nu\), and consider the play before a move in
+the cut. Each of the \(h\) used copies of \(-u\) has become
+\(*\) or \(0\). If the cut is played, the resulting value is
+\(q+F+hu+\epsilon*\) for a parity \(\epsilon\), since the
+untouched copies cancel. Once \(h\ge b\), this is positive
+by \eqref{eq:touch} and \(u>0\). If Left is to move, Left
+can open the cut. If Right is to move, a cut move leaves
+a positive game and any other move allows Left to open
+the cut next. Therefore at \(h=b\) one can adjudicate a
+Left win under either starting convention. For every
+\(n\ge b\), availability of a fresh copy before this
+adjudication is the same as for \(n=b\). Thus both order
+comparisons for every \(n\) are decided by \(0\le n\le b\).
+
+Let \(q=\word{xxo}\). For each of the twelve types consisting
+of a periodic interior phase and two arbitrary endpoint
+colors, assign the checked values up to length \(33\) and
+propose a gain of \(u\) every six cells from length \(28\).
+The evaluated option sets translate by \(u\) from length
+\(62\): the two fragments of a capture sum to \(n-1\)
+cells, so a sufficiently long fragment can be extended or
+shortened by six cells while preserving the phase and the
+move. On the reverse direction at length \(n+6\), at least
+one fragment has length at least \(34\) for \(n\ge62\).
+
+The appendix verifies all \(408\) shifts at lengths \(34\)
+through \(67\). At the \(72\) references of lengths \(62\)
+through \(67\), take \(A\) to be the actual value and
+\(L,R\) to be its option values. All instances of
+\eqref{eq:touch} pass with \(b=4\), and
+\(Q_n=A+nu\) passes for \(0\le n\le4\), using \(Q_0=A\).
+The finite comparison now proves equality for all shifts
+from each reference. Induction on board length identifies
+each proposed value with the actual game. Consequently
+all twelve types gain \(u\) every six cells from length
+\(28\). The whole-block values through \(t=11\), together
+with \(t\mapsto t+2\), prove the original conjecture
+\cite[Conjecture~3.3]{agnw}
+\[
+                      \val(q^t)=\lceil t/2\rceil u
+                      \qquad (t\ge0).
+\]
+This reproof checks no path board above length \(67\).
+
+\subsection*{A completion by outcome profiles}
+
+Embed the short game values into the product of their
+outcome sets indexed by short games, by sending \(G\) to
+\(\bigl(o(G-A)\bigr)_A\). This is injective, since the
+coordinate at \(A=G\) separates \(G\) from any distinct
+short game. Take the closure in the product of discrete
+four-element outcome spaces. Translation by a fixed
+short game extends to this closure by reindexing the
+probes. Theorem~\ref{thm:stable} says that \(B_n\)
+converges in this generalized space. Its limit is the
+profile of a short game \(A\) exactly when \(B_n=A\)
+eventually: if the limit is such a profile, the coordinate
+at \(A\) is eventually the second-player win.
+
+There are genuinely new profiles. For example, set
+\(J_n=\game{nu}{nu,nu+*}\). Direct Conway comparison
+gives \(J_n+u<J_{n+1}\). Indeed \(nu\le J_{n+1}\) by the
+order test, so \(J_{n+1}\) is at most neither \(J_n\) nor
+\(nu+*\), which have \(nu\) as a Right option.
+This gives \(J_n+*\le J_{n+1}\), since the two Left
+options of \(J_n+*\) are \(J_n,nu+*\), and each Right
+option of \(J_{n+1}\) lies above a Right option of
+\(J_n+*\). The game \(J_n+u\) has the translated options
+plus Left option \(J_n\) and Right option \(J_n+*\).
+The former does not obstruct \(J_n+u\le J_{n+1}\),
+and the latter rules out the reverse inequality.
+Thus \(J_n-nu\) converges to a profile with no short
+representative.
+
+Joint disjunctive addition cannot extend continuously to
+this closure. Write \(V_n=J_n-nu\). The pairs
+\((V_n,-V_n)\) and \((V_{n+1},-V_n)\) converge to the same
+pair because negation also acts continuously on profiles.
+Their respective sums have different outcomes at the
+zero probe: the first is zero and the second strictly
+positive at every index.
+
+There is a different enlargement that does retain
+composition. In the ordered short-game group take all
+downward-closed subsets, ordered by inclusion, with
+\[
+                I\oplus J=\mathop{\downarrow}\{x+y:x\in I,\ y\in J\}.
+\]
+This is a complete lattice, with unions as joins, and
+\(\oplus\) is associative, commutative, and distributes
+over those joins. Its identity is \(\downarrow 0\);
+principal sets embed the original ordered group.
+An increasing sequence has supremum
+\(\bigcup_n\downarrow V_n\). For the strict sequence above
+this set is nonprincipal. More generally, only principal
+sets have additive inverses. If \(I\oplus J=\downarrow0\),
+there are \(x\in I,y\in J\) with \(x+y=0\); then every
+\(x'\in I\) satisfies \(x'+y\le0\), so \(x'\le x\) and
+\(I=\downarrow x\). Thus composition of limits is available
+in a complete ordered monoid, with a precise difference
+from the original additive group.
+
+\section{Robustness under graph edits}
+
+Use the usual graph Clobber rule. A player takes an
+opponent's stone at an adjacent vertex, puts the moving
+stone there and vacates its source. All graphs here are
+finite and unoccupied vertices may be erased. A position
+is dicot: when a move exists, both players have a move
+in opposite directions across a bichromatic edge. The
+same is true of every follower. Every dicot of birthday
+\(b\) is between \(-3bu\) and \(3bu\). To see the upper
+bound, induct on birthday. All Left options are below
+\(3bu\). If the game is nonterminal it has a Right
+option bounded above by \(3(b-1)u\), and the Right
+option \((3b-1)u+*\) of \(3bu\) is larger because
+\(2u+*>0\). Conway comparison proves the upper bound;
+negation proves the lower one.
+
+Fix finitely many nonconstant periodic two-color patterns
+of lengths at most \(p\). Suppose every clean path of pattern
+\(i\), with any phase and endpoint colors, and with \(n\)
+vertices, has value \(H_i\) satisfying
+\begin{equation}\label{eq:model}
+   -M_i u\ \le\ H_i-\lfloor n/d_i\rfloor D_i\ \le\ M_i u,
+   \qquad -c_i u\le D_i\le c_i u
+\end{equation}
+for fixed integers \(M_i,c_i,d_i\), with \(d_i\ge1\).
+In particular, a common exact affine period for all
+endpoint types of a motif implies \eqref{eq:model} by
+bounding finitely many residual values. Allow the short
+paths of length zero and one, of value zero, increasing
+the constants if needed. Deleting one vertex splits a
+clean path into at most two paths of that motif. Changing
+the newly exposed endpoints is allowed. The new sum
+differs from the old value by at most \(Eu\) in both
+directions, where
+\[
+                             E=\max_i(3M_i+c_i).
+\]
+Indeed the residual terms contribute at most \(3M_i u\),
+and the quotient of the total length by \(d_i\) changes,
+after flooring separately, by zero or one.
+
+\begin{theorem}[Stability for networks of periodic paths]
+\label{thm:robust}
+Start with a disjoint union of clean reference paths with
+sum of values \(H\) as in \eqref{eq:model}. Form an actual
+Clobber graph \(\Gamma\) by adding edges and changing colors
+at any set of vertices. Mark each changed vertex and each
+added edge. Put \(L=p+2\), and let \(r\) be the sum of the
+sizes of the radius-\(L\) balls about the marked vertices
+and the unions of the two radius-\(L\) balls about each
+marked edge, all measured in \(\Gamma\). Then
+\[
+                  H-Cr\,u\ \le\ \val(\Gamma)\ \le\ H+Cr\,u
+\]
+for any integer \(C\ge\max(2E,E+3,6(p+2))\).
+In particular for bounded degree the error is linear in
+the number of changed vertices and added edges, independently
+of the lengths of the paths.
+\end{theorem}
+
+\begin{proof}
+Write \(G=\val(\Gamma)\). We prove the upper bound by
+induction on the number of vertices. Negating both games
+proves the lower bound. We can work component by component,
+since the reference and the charge \(r\) split accordingly.
+
+Assume the graph is connected. If there is no mark it
+coincides with the reference. If its actual coloring
+is monochromatic, its value is zero. In a reference
+path, each \(p\) consecutive interior letters contain both
+colors. Thus \(k\) changed vertices and \(s\) added edges
+give at most \(p k+(p+2)(s+1)\) total vertices: contracting
+the reference paths in the connected actual graph shows
+there are at most \(s+1\) such paths. If at least one mark
+exists, this bound is at most \(2(p+2)(k+s)\le2(p+2)r\).
+The birthday bound for the sum of the reference games
+then gives \(-Cr u\le H\le Cr u\).
+
+Suppose next that the actual graph is mixed and marked.
+Each player has a move whose source is within distance
+\(L\) of a marked vertex or an endpoint of a marked edge.
+Indeed take a shortest path from the set of all such
+vertices to any vertex incident to a bichromatic edge.
+If that distance is at least \(p+2\), the last \(p+2\)
+vertices are unmarked, have the same actual color, and
+follow only reference edges. They form a consecutive
+interval of a single reference path, and after excluding
+its possible endpoints there is a full period. This
+contradicts the nonconstant reference coloring. The two
+possible sources on the indicated bichromatic edge are
+therefore both within distance \(p+2\) of a mark.
+
+Pair each actual move with a reference surgery. Delete
+the source from its reference path. If the move used a
+reference edge, also set the target's new endpoint color
+to its actual new color. If the move used an added edge,
+leave the target's reference color alone. In either case
+the reference sum changes by at most \(Eu\) in both
+directions. Match the resulting reference components to
+the actual components on the remaining occupied graph.
+
+The total new charge never increases. On a reference-edge
+move that touches a color discrepancy, the discrepancy is
+removed at the source or the target. When a move deletes
+a source within radius \(L\) of a mark that survives, that
+mark loses the source from its ball. On an added-edge
+move, even if the target becomes newly marked, its new
+ball is contained in the lost edge's old union of balls
+minus the source, so the charge drops by at least one.
+These statements use the fact that deleting a vertex
+cannot shorten distances. In particular each player has
+an actual move with new charge at most \(r-1\), and every
+actual move with no corresponding legal reference move
+has such a drop.
+
+Compare the options of \(G\) and \(H+Cr u\).
+A move using an unmarked edge with matching endpoint
+colors is matched in both games. Its reference surgery
+is a legal reference move, and induction bounds the
+actual option by the reference option plus \(Cr u\).
+An unmatched Left move has value at most
+\(H+(E+C(r-1))u\) by induction. This is at most the
+Left option \(H+(Cr-1)u\) in the added ups.
+For an unmatched Right move in \(H\), use a Right move
+in \(G\) that lowers the charge. Its value is again at
+most \(H+(E+C(r-1))u\), and the reference Right option
+is at least \(H-Eu\), so \(C\ge2E\) gives the required
+match. The extra Right option from the stock of ups is
+\(H+(Cr-1)u+*\). The same repair move has value at
+most \(H+(Cr-3)u\), which is smaller since \(2u+*>0\).
+Monotonicity of the cut proves \(G\le H+Cr u\).
+\end{proof}
+
+\subsection*{Consequences}
+
+For \(\word{xxo}\) the checker verifies
+\eqref{eq:model} with \(d=6,D=u,M=4,c=1\)
+on all seeds through length \(33\), hence on every length
+by the exact shift. This gives \(E=13,C=30,L=5\).
+On a path each radius-five ball has at most \(11\)
+vertices. Thus changing \(k\) arbitrary colors of a
+clean \(\word{xxo}\) path changes its value by at most
+\(330k\,u\) in each direction. In particular, for any
+fixed binary words \(A,B\), with \(m=|A|+|B|\), we have
+\[
+ -C_m u\le
+   \val(Aq^tB)-\lceil t/2\rceil u
+ \le C_m u,\qquad
+ C_m=330m+\lceil m/6\rceil+5.
+\]
+Choose the reference phase to match the repeated core.
+There are at most \(m\) color changes, and the clean
+reference of length \(3t+m\) is within \(4u\) of
+\(\lfloor(3t+m)/6\rfloor u\). No finite certificate for
+the particular words \(A,B\) is needed for this bound.
+
+On a fixed finite graph, replace the edges by independently
+lengthened periodic chains of any of the reference motifs.
+The chain interiors and the singleton junction vertices
+are the reference paths. Boundedly many added edges join
+them and the maximum degree is bounded. The value lies
+within a fixed number of ups of
+\(\sum_i\lfloor n_i/d_i\rfloor D_i\), where \(n_i\) are
+the chain lengths, up to the fixed reference residuals.
+The same argument gives an error bounded by \(o(N)u\)
+for a sequence of graphs of bounded degree with \(N\)
+vertices, \(o(N)\) reference paths, and \(o(N)\) marks.
+Thus an arbitrary sublinear number of color defects on a
+long \(\word{xxo}\) path leaves its positive leading rate
+unchanged. These inequalities can also be expressed using
+the order-unit seminorm
+\[
+ \|G\|_u=\inf\{\,m/n:\ m\ge0,\ n\ge1,\
+                         -mu\le nG\le mu\,\}.
+\]
+The triangle inequality follows by putting two rational
+bounds over a common denominator.
+
+The leading coefficient is sensitive to arrangement even
+at fixed color density. The motifs \(\word{xxo}\) and
+\(\word{xxxxoo}\) both have black density \(2/3\), but
+the latter has zero value for whole-block paths. This
+last fact also follows by immediate recapture: both
+monochromatic run lengths are even, so a recapture
+removes two stones from the attacked run and leaves
+only end effects in the moving color, which the next
+recapture handles by the same induction. Concatenating
+the two motifs costs only one added edge. If a fraction
+\(\lambda\) of the total length is occupied by
+\(\word{xxo}\), with the length rounded to whole blocks,
+the value is within bounded error of
+\(\lfloor\lambda N/6\rfloor u\). Every
+\(\lambda\in[0,1]\) is possible at the same limiting
+black density.
+
+The mixed periodic reference condition is substantive.
+The all-black path has value zero, while flipping its
+terminal stone gives
+\(\val(\word{x}^{n-1}\word{o})=(n-2)u+((n-1)\bmod2)*\)
+for \(n\ge2\) \cite[Lemma~3.1]{agnw}. A single color
+change can therefore have unbounded effect on a
+monochromatic background.
+
+\section{An exact branching example}
+
+Take a black hub with \(k\ge1\) black pendant leaves, and
+a path colored \((\word{oxx})^t\) extending away from the
+hub. The value is \(\lceil t/2\rceil u\) for every \(t\ge0\)
+and every \(k\ge1\).
+
+For \(k=2\), use four long hub types, given by the hub
+and far-end colors, with fixed interior arm phase \(2\)
+in the \(\word{xxo}\) background. Moves away from the hub
+give an ordinary path and a smaller fork. A move from a
+leaf into the hub yields a path with a two-letter
+\(\word{xx}\) cap and phase \(2\), a family already
+certified in the decorated path proof. A move out of the
+hub leaves a path plus isolated stones. A move from
+the arm into the hub leaves a bounded star component
+and one long path. Thus the phase-preserving six-cell
+insertion and deletion argument applies from length
+\(62\), using length \(28\) on the daughters. The appendix
+verifies the \(160\) shift equalities through length \(73\),
+the \(48\) two-up witnesses at lengths \(62\) through \(67\),
+and the formula through \(t=23\). Their propagation is
+the same as for the decorated paths.
+
+Here is why the number of black leaves can be arbitrary.
+More generally let a hub have \(d\) external neighbors,
+\(b\) pendant leaves of the color opposite \(\ell\), and
+\(s\) pendant leaves of color \(\ell\). Write
+\(\epsilon=1\) if the hub currently has color opposite
+\(\ell\), and \(0\) otherwise. The value is independent
+of \(s\) once \(s\ge b+d+\epsilon\).
+Couple the moves in positions with two such stocks.
+A move from an \(\ell\) leaf to the hub consumes one
+leaf and changes \(\epsilon\) from one to zero.
+A move to the hub from an opposite leaf or an external
+neighbor lowers \(b\) or \(d\) by one, so the stock
+bound persists even when \(\epsilon\) increases.
+Other moves away from the hub do not increase the
+threshold. A move out of the hub isolates all remaining
+pendant leaves. The two positions have the same
+available kinds of move throughout, with indistinguishable
+leaves matched by color. Induction on the total sizes
+of the two positions gives equality. In the stated
+fork example \(b=0\), \(d=1\), and \(\epsilon=0\).
+
+\subsection*{A conservation law on complete bipartite graphs}
+
+On a complete bipartite graph with equal total black and
+white counts, let \(s\) be the black-minus-white count
+on the first side minus that count on the second.
+The value is \(0\) if \(s\equiv0\pmod3\) and \(*\)
+otherwise. A capture preserves \(s\bmod3\), since it
+changes the two side counts by one and two in opposite
+directions. The total black-minus-white count changes
+by \(+1\) on a Left turn and \(-1\) on a Right turn.
+A terminal state occupies one side or is monochromatic.
+At total difference \(0\) or \(\pm1\), such a state has
+residue \(s\equiv0\) or \(s\equiv\pm1\), respectively:
+a monochromatic state has at most one stone in these cases.
+
+From a balanced zero-residue state a first move leaves a
+nonterminal state, and any reply restores balance and
+residue. Induction gives value zero. From a balanced
+nonzero-residue state a move either wins immediately or
+every reply leaves a smaller balanced nonzero-residue
+game, of value \(*\) by induction. Thus the first player
+wins. To prove the value is exactly \(*\), add a star.
+If the opponent moves in the added star, win moving first
+on the board. Otherwise reply on the board to obtain the
+smaller game plus a star, worth zero, or remove the star
+if the board has become terminal. This proves the claim.
+For example \(K_{n,n}\) with opposite colors on the two
+sides has value zero just when \(3\mid n\). The same
+residue is conserved on every bipartite host graph,
+but its terminal states need not have the complete
+bipartite graph's restrictions.
+
+\subsection*{An ordinary Clobber family with no affine tail}
+
+The path \(\word{x}^n\word{o}\word{x}^{n+1}\) has no
+eventual additive period of any positive length and any
+short-game increment. For \(n\ge2\) its value is \(F_m\),
+with \(m=n-2\) and \(e=(n-1)\bmod2\), where
+\[
+  F_m=\game{0}{r_m,s_m},\qquad
+  r_m=mu+e*,\qquad s_m=(m+1)u+(1-e)* .
+\]
+Left destroys the unique white stone. Right may enter
+either arm, leaving a white end stone and a black run
+of length \(n-1\) or \(n\), giving the formula by
+\cite[Lemma~3.1]{agnw}. In the comparisons below
+\(e\) is fixed while \(m\) varies. We use the presentations
+\[
+ ku=\game{0}{(k-1)u+*}\quad(k\ge1),\qquad
+ ku+*=\game{0}{(k-1)u}\quad(k\ge2).
+\]
+For the first, induct on \(k\). The proposed cut \(P\)
+is at least \((k-1)u\) by monotonicity.
+\((k-2)u+*\le P\) since its Left options are strictly
+below \((k-1)u\) and \(P\)'s Right option is larger than
+it. This prevents \(P\le(k-1)u\), and comparison with
+the raw sum \(ku=\game{(k-1)u}{(k-1)u+*}\) gives equality.
+For the second, the first gives
+\(ku+*=\game{*,ku}{(k-1)u,ku}\).
+The Right option \(ku\) is dominated, and the Left
+option \(*\) reverses through zero. The Left option \(ku\)
+reverses through \((k-1)u+*\), inserting \(0\) by
+induction when \(k\ge3\). For \(k=2\) it inserts
+the Left options \(*,u\) of \(u+*\); the star reverses
+through zero and \(u\) reverses through its Right reply
+\(*\le2u+*\), inserting \(0\).
+
+For \(m\ge2\), these presentations give
+\[
+   (m-1)u\le F_m\le(m+2)u,\qquad
+   F_{m+1}\ge mu,\qquad
+   F_{m+1}\ge(m+1)u\quad\text{if }e=1 .
+\]
+For each lower comparison the Right options are
+never at most the proposed lower bound, and the Left
+option zero prevents \(F_m\) or \(F_{m+1}\) from being
+at most zero. For the upper bound one of \(r_m,s_m\)
+is at most \((m+1)u+*\), the Right option of \((m+2)u\).
+In particular the pure Right option of \(F_m\) is at
+most \(F_{m+1}\): it is \(mu\) for \(e=0\) and
+\((m+1)u\) for \(e=1\).
+
+It follows that \(F_m+u<F_{m+1}\).
+For the weak inequality, the Right options \(r_{m+1},s_{m+1}\)
+are shared, and the Left options \(u,F_m\) of \(F_m+u\)
+do not lie above \(F_{m+1}\). To obtain strictness, the
+extra Right option \(F_m+*\) is at most \(F_{m+1}\).
+Its Left options \(*,F_m\) cannot lie above \(F_{m+1}\),
+and the two Right options of \(F_{m+1}\) are at least
+\(s_m+*,r_m+*\), respectively, which are Right options
+of \(F_m+*\).
+
+In fact, for \(m\ge5\), put \(V=2F_{m+1}\) and
+\(W=F_m+F_{m+2}\). Then \(W<V\).
+The Left options \(F_m,F_{m+2}\) of \(W\) are at most
+\((m+4)u<2mu\le V\). Each Right option
+\(\rho_{m+1}+F_{m+1}\) of \(V\), for \(\rho=r,s\),
+lies above the Right option \(\rho_{m+2}+F_m\) of \(W\)
+by \(F_{m+1}>F_m+u\). This gives \(W\le V\).
+For strictness use the Right option \(X=r_{m+2}+F_m\)
+of \(W\). Its Left options are \(F_m\) and \(r_{m+2}\),
+both below \(2mu\le V\). Subtracting \(X\) from
+\(V\)'s Right options gives \(E\) or \(E+u+*\), where
+\(E=F_{m+1}-F_m-u>0\). Neither difference is at most
+zero since \(u+*\) is fuzzy to zero. Hence \(X\le V\),
+ruling out \(V\le W\).
+
+The successive differences \(F_{m+1}-F_m\) strictly
+decrease. The sum of any fixed number of consecutive
+differences strictly decreases as well. An eventual
+shift of the original paths would imply one of even
+length, by composing it with itself. Along each
+fixed parity the even shift would make a fixed-length
+sum of successive differences constant, a contradiction.
+
+\section{Changing the capture rule by a game-valued reward}
+
+Fix a finite nonempty menu \(\mathcal B\) of short games.
+Each capture lets the mover choose \(B\in\mathcal B\);
+Left receives \(B\) and Right receives \(-B\) as an
+ordinary disjunctive summand. Moves in the bonus games
+earn no further bonus. With a singleton menu this is
+the full recursive heating rule, which pays the bonus
+on every move \cite{heating}. Its map \(\mathcal H\)
+on raw games replaces a Left option by all
+\(\mathcal H(G^{\rm L})+B\) and a Right option by all
+\(\mathcal H(G^{\rm R})-B\). The terminal game maps to
+zero. Sum and negation are preserved by induction:
+each move in a sum is a move in a single summand
+and offers the same menu.
+
+The map also preserves nonnegativity by induction. If
+\(G\ge0\), every Right option has a Left reply
+\(G^{\rm RL}\ge0\). In \(\mathcal H(G)\), Left makes
+that reply and chooses the same \(B\) that Right just
+chose. Its bonus cancels the opposing bonus, leaving
+the nonnegative \(\mathcal H(G^{\rm RL})\). Thus
+\(\mathcal H\) descends to an order-preserving group
+endomorphism of short game values. If the menu has an
+element \(B\ge0\), it is an order embedding: a winning
+first move also survives by selecting \(B\) for Left
+or \(-B\) for Right, and then using preservation of the
+follower's weak sign. This preserves both starting-player
+outcomes and hence reflects the order by additivity.
+
+Put
+\[
+ S_{\mathcal B}=\game{B:B\in\mathcal B}{-B:B\in\mathcal B},
+ \qquad
+ U_{\mathcal B}=\game{B:B\in\mathcal B}
+                      {S_{\mathcal B}-B:B\in\mathcal B}.
+\]
+The rewarded \((\word{xxo})^t\) has value
+\(\lceil t/2\rceil U_{\mathcal B}\). Every earlier exact
+formula and weak inequality transfers by replacing \(u\)
+by \(U_{\mathcal B}\) and \(*\) by \(S_{\mathcal B}\).
+The ordinary game uses the menu \(\{0\}\). The same
+argument works for all well-founded Conway games, with
+any nonempty set of well-founded bonuses, by well-founded
+recursion and induction.
+
+\appendix
+\section{Exact checks}
+
+Extract the Python listing from the LaTeX source.
+It uses only the standard library. The engine evaluates
+Conway's recursive order, the disjunctive sum and
+Clobber's legal moves. It uses the dominance and
+reversible-option rules to reduce intermediate games, as
+in the preceding proofs. Exact equality is tested in both
+directions. The first comparison uses only the four-touch
+criterion, without a dominance assumption on the
+translated cut.
+
+\begin{lstlisting}
+from functools import cache
+from itertools import product
+
+# A node is an index into the table of option pairs.
+nodes = []
+
+@cache
+def node(left, right):
+    nodes.append((left, right))
+    return len(nodes) - 1
+
+zero = node((), ())
+
+@cache
+def le(a, b):
+    if a == b:
+        return True
+    return (not any(le(b, x) for x in nodes[a][0])
+            and not any(le(y, a) for y in nodes[b][1]))
+
+def eq(a, b):
+    return le(a, b) and le(b, a)
+
+def brace(left, right):
+    return reduce_game(tuple(sorted(set(left))),
+                       tuple(sorted(set(right))))
+
+@cache
+def reduce_game(left, right):
+    # A tie retains the smaller ID.
+    def dominates(better, worse):
+        return (le(worse, better)
+                and (better < worse or not le(better, worse)))
+
+    new_left = tuple(x for x in left
+                     if not any(dominates(y, x) for y in left))
+    # For Right, use the reverse order and the same tie convention.
+    new_right = tuple(x for x in right
+                      if not any(le(y, x) and
+                                 (y < x or not le(x, y))
+                                 for y in right))
+    if (new_left, new_right) != (left, right):
+        return reduce_game(new_left, new_right)
+
+    a = node(left, right)
+    for x in left:
+        for y in nodes[x][1]:
+            if le(y, a):
+                return brace([z for z in left if z != x]
+                             + list(nodes[y][0]), right)
+    for x in right:
+        for y in nodes[x][0]:
+            if le(a, y):
+                return brace(left, [z for z in right if z != x]
+                             + list(nodes[y][1]))
+    return a
+
+def add(a, b):
+    return add_sorted(min(a, b), max(a, b))
+
+@cache
+def add_sorted(a, b):
+    if a == zero:
+        return b
+    al, ar = nodes[a]
+    bl, br = nodes[b]
+    return brace([add(x, b) for x in al] + [add(a, x) for x in bl],
+                 [add(x, b) for x in ar] + [add(a, x) for x in br])
+
+star = brace([zero], [zero])
+up = brace([zero], [star])
+
+@cache
+def ups(k):
+    if k == 0:
+        return zero
+    return add(up, ups(k - 1))
+
+def value(word):
+    if 'x' not in word or 'o' not in word:
+        return zero
+    return value_ordered(min(word, word[::-1]))
+
+@cache
+def value_ordered(word):
+    return brace(options(word, 'x'), options(word, 'o'))
+
+def options(word, player, evaluate=value):
+    for i, color in enumerate(word):
+        if color != player:
+            continue
+        if i > 0 and word[i - 1] != player:
+            yield add(evaluate(word[:i - 1] + player),
+                      evaluate(word[i + 1:]))
+        if i + 1 < len(word) and word[i + 1] != player:
+            yield add(evaluate(word[:i]), evaluate(player + word[i + 2:]))
+
+
+def types(pattern):
+    return product(range(len(pattern)), 'xo', 'xo')
+
+def word(pattern, n, phase, left, right):
+    return left + ''.join(pattern[(phase+j) % len(pattern)]
+                          for j in range(n-2)) + right
+
+def require(test, *where):
+    if not test:
+        raise AssertionError(where)
+
+
+@cache
+def fork(k,leaf,hub,stem):
+    if k==0:
+        return value(hub+stem)
+    if k==1:
+        return value(leaf+hub+stem)
+    if not stem:
+        return zero if leaf==hub else star
+    return brace(fork_options(k,leaf,hub,stem,'x'), fork_options(k,leaf,hub,stem,'o'))
+
+def fork_options(k,leaf,hub,stem,player):
+    if hub!=leaf:
+        if player==leaf:
+            yield fork(k-1,leaf,leaf,stem)
+        if player==hub:
+            yield value(stem)
+    if stem:
+        if player==hub and stem[0]!=hub:
+            yield value(hub+stem[1:])
+        if player==stem[0] and hub!=player:
+            yield add(fork(k,leaf,player,''),value(stem[1:]))
+    for i,c in enumerate(stem):
+        if c!=player:
+            continue
+        if i>0 and stem[i-1]!=player:
+            yield add(fork(k,leaf,hub,stem[:i-1]+player),value(stem[i+1:]))
+        if i+1<len(stem) and stem[i+1]!=player:
+            yield add(fork(k,leaf,hub,stem[:i]),value(player+stem[i+2:]))
+
+def stemword(s,l,b):
+    return ''.join('xxo'[(s+i)%3] for i in range(l-1))+b
+
+@cache
+def negative(a):
+    L, R = nodes[a]
+    return brace([negative(r) for r in R], [negative(l) for l in L])
+
+def followers(a):
+    seen = set()
+    todo = [a]
+    while todo:
+        x = todo.pop()
+        if x not in seen:
+            seen.add(x)
+            yield x
+            L, R = nodes[x]
+            todo.extend(L)
+            todo.extend(R)
+
+def positive(a):
+    return le(zero, a) and not le(a, zero)
+
+def check_original():
+    for tau in types('xxo'):
+        for n in range(34, 68):
+            w = word('xxo', n, *tau)
+            a = value(w)
+            prev = value(word('xxo', n - 6, *tau))
+            require(eq(a, add(prev, up)), 'shift', n, tau)
+            if n < 62:
+                continue
+            L = tuple(options(w, 'x'))
+            R = tuple(options(w, 'o'))
+            require(bool(L), 'nonempty cut', n, tau)
+            for q in L + R:
+                for f in followers(negative(a)):
+                    z = add(add(q, f), ups(4))
+                    require(positive(z) and positive(add(z, star)),
+                            'four touches', n, tau)
+            for m in range(1, 5):
+                s = ups(m)
+                h = brace([add(l, s) for l in L],
+                          [add(r, s) for r in R])
+                require(eq(h, add(a, s)), 'translated cut', n, tau, m)
+    for t in range(12):
+        require(eq(value('xxo' * t), ups((t + 1)//2)), 'whole blocks', t)
+    print('408 shifts and 288 translated cuts verified')
+
+def check_residual():
+    for n in range(2, 34):
+        for tau in types('xxo'):
+            h = value(word('xxo', n, *tau))
+            c = ups(n//6)
+            require(le(add(c, negative(ups(4))), h)
+                    and le(h, add(c, ups(4))), 'residual', n, tau)
+    print('All normalized residuals between -4 up and 4 up')
+
+def check_fork():
+    # x hub with two x leaves, and a stem starting at phase 2.
+    for n in range(34, 74):
+        for hub, end in product('xo', repeat=2):
+            w = stemword(2, n - 3, end)
+            g = fork(2, 'x', hub, w)
+            prev = fork(2, 'x', hub, stemword(2, n - 9, end))
+            require(eq(g, add(prev, up)), 'fork shift', n, hub, end)
+            if 62 <= n <= 67:
+                require(any(le(g, add(l, ups(2)))
+                            for l in fork_options(2, 'x', hub, w, 'x')),
+                        'fork Left witness', n, hub, end)
+                require(any(le(add(r, up), add(g, star))
+                            for r in fork_options(2, 'x', hub, w, 'o')),
+                        'fork Right witness', n, hub, end)
+    for t in range(24):
+        f = fork(2, 'x', 'x', 'oxx' * t)
+        require(eq(f, ups((t+1)//2)), 'fork base', t)
+    print('160 fork shifts, 48 witnesses and 24 bases verified')
+
+if __name__ == '__main__':
+    check_original()
+    check_residual()
+    check_fork()
+\end{lstlisting}
+\begin{thebibliography}{9}
+\bibitem{agnw}
+M.~H. Albert, J.~P. Grossman, R.~J. Nowakowski and D.~Wolfe.
+\newblock An introduction to Clobber.
+\newblock \emph{Integers} \textbf{5}(2), A01, 2005.
+\newblock \href{https://www2.math.ethz.ch/EMIS/journals/INTEGERS/papers/a1int2003/a1int2003.pdf}{Article PDF}.
+\bibitem{heating}
+Combinatorial Game Theory.
+\newblock The bonus an integer is owed.
+\newblock \href{https://www.combinatorial-game-theory.com/essays/the-bonus-an-integer-is-owed/}{Online essay}.
+\end{thebibliography}
+\end{document}

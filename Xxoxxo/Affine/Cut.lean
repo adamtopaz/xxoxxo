@@ -33,6 +33,17 @@ def options (Q : Cut) : Player → List Game.{0} := Player.cases Q.left Q.right
 /-- The normal-play value of a cut. -/
 def value (Q : Cut) : Game.{0} := gameFromOptions Q.left Q.right
 
+/-- Conway comparison for two finite cuts. -/
+theorem le_iff {Q K : Cut} : Q.value ≤ K.value ↔
+    (∀ l ∈ Q.left, ¬K.value ≤ l) ∧ (∀ r ∈ K.right, ¬r ≤ Q.value) :=
+  gameFromOptions_le_iff
+
+theorem not_ge_left {Q : Cut} {l : Game.{0}} (h : l ∈ Q.left) : ¬Q.value ≤ l :=
+  (le_iff.mp (le_refl Q.value)).1 l h
+
+theorem not_le_right {Q : Cut} {r : Game.{0}} (h : r ∈ Q.right) : ¬r ≤ Q.value :=
+  (le_iff.mp (le_refl Q.value)).2 r h
+
 /-- Translate each option by the same game. -/
 def translate (Q : Cut) (D : Game.{0}) : Cut :=
   ⟨Q.left.map (· + D), Q.right.map (· + D)⟩
@@ -102,37 +113,38 @@ def total (ks : List Cut) : Game.{0} := (ks.map value).sum
 @[simp] theorem total_replicate (n : ℕ) (K : Cut) : total (List.replicate n K) = n • K.value := by
   simp [total, List.sum_replicate]
 
-private def addCopies (Q : Cut) : List Cut → Cut
+/-- The sum presentation starting with a distinguished cut. -/
+def withComponents (Q : Cut) : List Cut → Cut
   | [] => Q
-  | K :: ks => (addCopies Q ks).add K
+  | K :: ks => (withComponents Q ks).add K
 
-private theorem value_addCopies (Q : Cut) (ks : List Cut) :
-    (addCopies Q ks).value = Q.value + total ks := by
+@[simp] theorem value_withComponents (Q : Cut) (ks : List Cut) :
+    (withComponents Q ks).value = Q.value + total ks := by
   induction ks with
-  | nil => simp [addCopies]
+  | nil => simp [withComponents]
   | cons K ks ih =>
-    rw [addCopies, value_add, ih, total_cons]
+    rw [withComponents, value_add, ih, total_cons]
     ac_rfl
 
-private theorem mem_options_addCopies (Q : Cut) (ks : List Cut) (p : Player)
-    {g : Game.{0}} (h : g ∈ Q.options p) : g + total ks ∈ (addCopies Q ks).options p := by
+private theorem mem_base_options (Q : Cut) (ks : List Cut) (p : Player)
+    {g : Game.{0}} (h : g ∈ Q.options p) : g + total ks ∈ (withComponents Q ks).options p := by
   induction ks with
-  | nil => simpa [addCopies] using h
+  | nil => simpa [withComponents] using h
   | cons K ks ih =>
-    rw [addCopies, options_add, total_cons, add_comm K.value (total ks), ← add_assoc]
+    rw [withComponents, options_add, total_cons, add_comm K.value (total ks), ← add_assoc]
     exact List.mem_append_left _ (List.mem_map_of_mem ih)
 
 private theorem left_dominated (Q : Cut) (ks : List Cut)
     (witnesses : ∀ K ∈ ks, Q.LowerWitness K) :
-    ∀ g ∈ (addCopies Q ks).left, ∃ l ∈ Q.left, g ≤ l + total ks := by
+    ∀ g ∈ (withComponents Q ks).left, ∃ l ∈ Q.left, g ≤ l + total ks := by
   induction ks with
   | nil =>
     intro g hg
     exact ⟨g, hg, by simp⟩
   | cons K ks ih =>
     intro g hg
-    change g ∈ (addCopies Q ks).left.map (· + K.value) ++
-      K.left.map ((addCopies Q ks).value + ·) at hg
+    change g ∈ (withComponents Q ks).left.map (· + K.value) ++
+      K.left.map ((withComponents Q ks).value + ·) at hg
     rcases List.mem_append.mp hg with hg | hg
     · obtain ⟨g', hg', rfl⟩ := List.mem_map.mp hg
       obtain ⟨l, hl, hle⟩ := ih (fun K hK ↦ witnesses K (List.mem_cons_of_mem _ hK)) g' hg'
@@ -141,20 +153,20 @@ private theorem left_dominated (Q : Cut) (ks : List Cut)
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hg
       obtain ⟨l, hl, hle⟩ := witnesses K (List.mem_cons_self ..) a ha
       refine ⟨l, hl, ?_⟩
-      simpa [value_addCopies, add_assoc, add_left_comm, add_comm] using
+      simpa [value_withComponents, add_assoc, add_left_comm, add_comm] using
         add_le_add_right hle (total ks)
 
 private theorem right_dominated (Q : Cut) (ks : List Cut)
     (witnesses : ∀ K ∈ ks, Q.UpperWitness K) :
-    ∀ g ∈ (addCopies Q ks).right, ∃ r ∈ Q.right, r + total ks ≤ g := by
+    ∀ g ∈ (withComponents Q ks).right, ∃ r ∈ Q.right, r + total ks ≤ g := by
   induction ks with
   | nil =>
     intro g hg
     exact ⟨g, hg, by simp⟩
   | cons K ks ih =>
     intro g hg
-    change g ∈ (addCopies Q ks).right.map (· + K.value) ++
-      K.right.map ((addCopies Q ks).value + ·) at hg
+    change g ∈ (withComponents Q ks).right.map (· + K.value) ++
+      K.right.map ((withComponents Q ks).value + ·) at hg
     rcases List.mem_append.mp hg with hg | hg
     · obtain ⟨g', hg', rfl⟩ := List.mem_map.mp hg
       obtain ⟨r, hr, hle⟩ := ih (fun K hK ↦ witnesses K (List.mem_cons_of_mem _ hK)) g' hg'
@@ -163,31 +175,31 @@ private theorem right_dominated (Q : Cut) (ks : List Cut)
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hg
       obtain ⟨r, hr, hle⟩ := witnesses K (List.mem_cons_self ..) a ha
       refine ⟨r, hr, ?_⟩
-      simpa [value_addCopies, add_assoc, add_left_comm, add_comm] using
+      simpa [value_withComponents, add_assoc, add_left_comm, add_comm] using
         add_le_add_right hle (total ks)
 
 /-- Left witnesses give a lower bound on the value of the translated cut. -/
 theorem value_add_le_translate (Q : Cut) (ks : List Cut)
     (witnesses : ∀ K ∈ ks, Q.LowerWitness K) :
     Q.value + total ks ≤ (Q.translate (total ks)).value := by
-  rw [← value_addCopies]
+  rw [← value_withComponents]
   apply gameFromOptions_le_of_domination
   · intro g hg
     obtain ⟨l, hl, hle⟩ := left_dominated Q ks witnesses g hg
     exact ⟨l + total ks, List.mem_map_of_mem hl, hle⟩
   · intro g hg
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hg
-    exact ⟨r + total ks, mem_options_addCopies Q ks .right hr, le_rfl⟩
+    exact ⟨r + total ks, mem_base_options Q ks .right hr, le_rfl⟩
 
 /-- Right witnesses give an upper bound on the value of the translated cut. -/
 theorem translate_le_value_add (Q : Cut) (ks : List Cut)
     (witnesses : ∀ K ∈ ks, Q.UpperWitness K) :
     (Q.translate (total ks)).value ≤ Q.value + total ks := by
-  rw [← value_addCopies]
+  rw [← value_withComponents]
   apply gameFromOptions_le_of_domination
   · intro g hg
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hg
-    exact ⟨l + total ks, mem_options_addCopies Q ks .left hl, le_rfl⟩
+    exact ⟨l + total ks, mem_base_options Q ks .left hl, le_rfl⟩
   · intro g hg
     obtain ⟨r, hr, hle⟩ := right_dominated Q ks witnesses g hg
     exact ⟨r + total ks, List.mem_map_of_mem hr, hle⟩

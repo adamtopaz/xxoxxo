@@ -11,6 +11,7 @@ public import Xxoxxo.Decorated.Direct
 public import Xxoxxo.Decorated.Finite
 public import Xxoxxo.Decorated.Fixed
 public import Xxoxxo.Decorated.Induction
+public import Xxoxxo.Decorated.ShortArena
 public import Xxoxxo.Decorated.StockExample
 public import Xxoxxo.Decorated.Strict
 

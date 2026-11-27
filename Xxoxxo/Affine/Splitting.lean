@@ -79,7 +79,7 @@ theorem eval_grow (C : (ℕ × TypeId) → Game.{0}) {T d : ℕ} (D : Game.{0})
 end SplitMove
 
 /-- The length at which both directions of local resizing can choose a long fragment. -/
-def splittingThreshold (r T d c : ℕ) : ℕ := r * T + (r - 1) * d + c - r + 1
+def splittingThreshold (r T d c : ℕ) : ℕ := r * T + (r - 1) * d + c + 1 - r
 
 private theorem exists_long_slot {r : ℕ} (len : Fin r → ℕ) (T : ℕ)
     (h : r * (T - 1) < ∑ i, len i) : ∃ i, T ≤ len i := by
@@ -90,12 +90,14 @@ private theorem exists_long_slot {r : ℕ} (len : Fin r → ℕ) (T : ℕ)
   omega
 
 private theorem threshold_add_period {r T d c : ℕ} (hr : 0 < r) (hd : 0 < d) :
-    r * (T + d - 1) + c + 1 ≤ splittingThreshold r T d c + d := by
+    splittingThreshold r T d c + d = r * (T + d - 1) + c + 1 := by
   have hr' : (r - 1) + 1 = r := by omega
   have hmul : (r - 1) * d + d = r * d := by
     rw [← Nat.add_one_mul, hr']
   have hsum : r * (T + d - 1) + r = r * T + r * d := by
     rw [← Nat.mul_succ, show (T + d - 1).succ = T + d by omega, Nat.mul_add]
+  have hle : r ≤ (r - 1) * d + 1 := by
+    simpa [hr'] using Nat.add_le_add_right (Nat.mul_le_mul_left (r - 1) hd) 1
   unfold splittingThreshold
   omega
 

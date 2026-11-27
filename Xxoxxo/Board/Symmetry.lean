@@ -6,6 +6,7 @@ Authors: The xxoxxo contributors
 module
 
 public import Xxoxxo.Board
+public import Xxoxxo.Game.Negation
 
 /-!
 # Adjacent captures and symmetries of a word
@@ -19,7 +20,6 @@ public section
 
 namespace Xxoxxo
 
-universe u
 
 @[simp] theorem Stone.other_other (p : Stone) : p.other.other = p := by cases p <;> rfl
 
@@ -134,13 +134,6 @@ theorem value_reverse (w : Word) : value w.reverse = value w := by
         refine ⟨(b.reverse, a.reverse), reverse_mem_fragments hab, ?_⟩
         rw [ih a ha, ih b hb, add_comm]
     exact gameFromOptions_eq_of_mem_iff (moves .x) (moves .o)
-
-/-- Negate each option and exchange the Left and Right lists. -/
-theorem neg_gameFromOptions (L R : List Game.{u}) :
-    -gameFromOptions L R = gameFromOptions (R.map (- ·)) (L.map (- ·)) := by
-  unfold gameFromOptions
-  conv_lhs => rw [Game.ofSets_eq_mk, ← Game.mk_neg, IGame.neg_ofSets, Game.mk_ofSets]
-  simp only [← Set.image_neg_eq_neg, Set.image_image, Game.mk_neg, Game.out_eq, optionSet_map]
 
 /-- Exchanging the players' colors negates the value. -/
 theorem value_map_other (w : Word) : value (w.map Stone.other) = -value w := by

@@ -27,9 +27,6 @@ open Affine
 /-- The anchor in the example where both bounded strategies succeed at increment up. -/
 def stockAnchor : Game.{0} := gameFromOptions [2 • up + star] [star, up]
 
-theorem neg_star : -star = star := by
-  rw [star, ← Game.mk_neg, IGame.neg_star]
-
 private theorem add_star_le (a b : Game.{0}) : a + star ≤ b ↔ a ≤ b + star := by
   calc
     _ ↔ (a + star) + star ≤ b + star := (add_le_add_iff_right star).symm

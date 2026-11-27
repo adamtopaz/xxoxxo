@@ -5,6 +5,7 @@ Authors: The xxoxxo contributors
 -/
 import VersoManual
 import Xxoxxo.Decorated.Direct
+import Xxoxxo.Decorated.ShortArena
 import Xxoxxo.Decorated.Induction
 import Xxoxxo.Decorated.StockExample
 import Xxoxxo.Decorated.Strict
@@ -58,6 +59,9 @@ test below bounds each game's depth by the sum of the ordinary component ranks p
 The argument `c` ranges over a finite product, with $`B_i+1` classes in coordinate $`i`.
 
 {docstring Xxoxxo.Decorated.StockGame.comparison_of_finite_tests}
+
+For ordinary short Conway game presentations, {name}`Xxoxxo.Decorated.short_game_comparison_of_finite_tests`
+enumerates the actual moves and uses the number of proper subpositions as a decreasing rank.
 
 The earlier method fits inside this one. Take $`A=Q(0)`. An opening in $`-A` can be
 mirrored in the cut. After an opening to $`-a` in a copy of $`-K`, a Left witness $`l`

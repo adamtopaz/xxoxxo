@@ -45,8 +45,9 @@ of one color. Suppose the interior runs have even length and a singleton end run
 present, is black. After any opening capture by Black, the attacked white run still
 has a stone next to the target. White captures back onto the same target. The two
 vacancies isolate the last stone moved. On the source side the black run has shortened
-by one and become an end run. On the other side a white run has lost two stones. If
-it disappears, it exposes a black end. Thus the same condition holds on every active
+by one and become an end run. On the other side a white run has lost two stones. An
+outer white remainder is monochromatic and inert. A vanished white run exposes a black end.
+Thus the same condition holds on every active
 fragment. Induction on length puts their sum at most zero. Every Black opening has a
 White reply to a game at most zero, which is precisely what Conway comparison requires.
 

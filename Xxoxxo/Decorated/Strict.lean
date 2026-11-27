@@ -5,6 +5,7 @@ Authors: The xxoxxo contributors
 -/
 module
 
+public import Xxoxxo.Game.Up
 public import Xxoxxo.Affine.Cut
 
 /-!
@@ -19,7 +20,7 @@ increment has value at most the translated cut.
 
 namespace Xxoxxo.Decorated
 
-open Affine
+open Affine Affine.Cut
 
 /-- The cut with one Left option and two Right options used in the strict example. -/
 def jCut (n : ℕ) : Cut := ⟨[n • up], [n • up, n • up + star]⟩
@@ -30,43 +31,6 @@ def jValue (n : ℕ) : Game.{0} := (jCut n).value
 /-- The designated presentations translate exactly from one index to the next. -/
 theorem jCut_translate (n : ℕ) : (jCut n).translate up = jCut (n + 1) := by
   simp [jCut, Cut.translate, succ_nsmul, add_left_comm, add_comm]
-
-private theorem compare {Q K : Cut} : Q.value ≤ K.value ↔
-    (∀ l ∈ Q.left, ¬K.value ≤ l) ∧ (∀ r ∈ K.right, ¬r ≤ Q.value) :=
-  gameFromOptions_le_iff
-
-private theorem not_ge_left {Q : Cut} {l : Game.{0}} (h : l ∈ Q.left) : ¬Q.value ≤ l :=
-  (compare.mp (le_refl Q.value)).1 l h
-
-private theorem not_le_right {Q : Cut} {r : Game.{0}} (h : r ∈ Q.right) : ¬r ≤ Q.value :=
-  (compare.mp (le_refl Q.value)).2 r h
-
-private def upCopiesCut : ℕ → Cut
-  | 0 => ⟨[], []⟩
-  | n + 1 => ⟨[n • up], [n • up + star]⟩
-
-@[simp] private theorem upCopiesCut_value (n : ℕ) : (upCopiesCut n).value = n • up := by
-  cases n with
-  | zero =>
-    change gameFromOptions [] [] = 0 • up
-    rw [zero_nsmul, ← zero_eq_gameFromOptions]
-  | succ n =>
-    have h : (n + 1) • IGame.up.{0} =
-        !{{n • IGame.up} | {n • IGame.up + IGame.star}} := by
-      rw [← IGame.ofSets_moves' ((n + 1) • IGame.up.{0})]
-      simp [IGame.moves_succ_nsmul]
-    simpa [upCopiesCut, Cut.value, gameFromOptions, up, star] using (congrArg Game.mk h).symm
-
-private def starCut : Cut := ⟨[0], [0]⟩
-private def upCut : Cut := ⟨[0], [star]⟩
-
-@[simp] private theorem starCut_value : starCut.value = star := star_eq_gameFromOptions.symm
-@[simp] private theorem upCut_value : upCut.value = up := up_eq_gameFromOptions.symm
-
-private theorem up_pos : 0 < up := Game.mk_lt_mk.mpr IGame.up_pos
-
-private theorem up_star_not_le_zero : ¬up + star ≤ 0 := by
-  exact fun h ↦ IGame.zero_fuzzy_up_add_star.2 (Game.mk_le_mk.mp h)
 
 private theorem no_add_le (x y : Game.{0}) (h : ¬y ≤ 0) : ¬x + y ≤ x := by
   intro hle
@@ -79,7 +43,7 @@ private theorem up_le_succ (n : ℕ) : n • up ≤ (n + 1) • up := by
 
 private theorem nsmul_up_le_j_succ (n : ℕ) : n • up ≤ jValue (n + 1) := by
   rw [jValue, ← upCopiesCut_value n]
-  apply compare.mpr
+  apply Cut.le_iff.mpr
   constructor
   · intro l hl
     cases n with
@@ -91,7 +55,7 @@ private theorem nsmul_up_le_j_succ (n : ℕ) : n • up ≤ jValue (n + 1) := by
       have ha : (n + 1 + 1) • up ∈ (jCut (n + 1 + 1)).left := by simp [jCut]
       have hc : (jCut (n + 1 + 1)).value ≤ (upCopiesCut n).value := by
         simpa only [upCopiesCut_value] using h
-      exact (compare.mp hc).1 _ ha (by
+      exact (Cut.le_iff.mp hc).1 _ ha (by
         simpa only [upCopiesCut_value] using (up_le_succ n).trans (up_le_succ (n + 1)))
   · intro r hr
     rw [upCopiesCut_value]
@@ -103,12 +67,12 @@ private theorem nsmul_up_le_j_succ (n : ℕ) : n • up ≤ jValue (n + 1) := by
 
 private theorem not_j_succ_le_j (n : ℕ) : ¬jValue (n + 1) ≤ jValue n := by
   intro h
-  exact (compare.mp h).2 (n • up) (by simp [jCut]) (nsmul_up_le_j_succ n)
+  exact (Cut.le_iff.mp h).2 (n • up) (by simp [jCut]) (nsmul_up_le_j_succ n)
 
 private theorem not_j_succ_le_nsmul_add_star (n : ℕ) : ¬jValue (n + 1) ≤ n • up + star := by
   rw [← upCopiesCut_value n, ← starCut_value, ← Cut.value_add]
   intro h
-  apply (compare.mp h).2 (n • up) ?_ (nsmul_up_le_j_succ n)
+  apply (Cut.le_iff.mp h).2 (n • up) ?_ (nsmul_up_le_j_succ n)
   apply List.mem_append_right
   exact List.mem_map.mpr ⟨0, by simp [starCut], by simp⟩
 
@@ -117,7 +81,7 @@ private theorem j_add_star_le_succ (n : ℕ) : jValue n + star ≤ jValue (n + 1
   have hs : star + star = 0 := IGame.Impartial.mk_add_self IGame.star
   let Q := (jCut n).add starCut
   change Q.value ≤ (jCut (n + 1)).value
-  apply compare.mpr
+  apply Cut.le_iff.mpr
   constructor
   · intro l hl
     have hlist : Q.left = [n • up + star, jValue n] := by
@@ -152,7 +116,7 @@ theorem jValue_add_up_lt_succ (n : ℕ) : jValue n + up < jValue (n + 1) := by
   change Q.value < (jCut (n + 1)).value
   rw [lt_iff_le_not_ge]
   constructor
-  · apply compare.mpr
+  · apply Cut.le_iff.mpr
     constructor
     · intro l hl
       rw [hL] at hl
@@ -167,7 +131,7 @@ theorem jValue_add_up_lt_succ (n : ℕ) : jValue n + up < jValue (n + 1) := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hr ⊢
       exact hr.elim Or.inl (fun h ↦ Or.inr (Or.inl h))
   · intro h
-    exact (compare.mp h).2 _ (by simp [hR]) (j_add_star_le_succ n)
+    exact (Cut.le_iff.mp h).2 _ (by simp [hR]) (j_add_star_le_succ n)
 
 end Xxoxxo.Decorated
 

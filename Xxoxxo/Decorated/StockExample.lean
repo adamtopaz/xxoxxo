@@ -7,7 +7,6 @@ module
 
 public import Xxoxxo.Decorated.StockSigns
 import Xxoxxo.Decorated.Comparison
-import Xxoxxo.Board.Symmetry
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases

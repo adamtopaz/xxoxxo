@@ -46,17 +46,6 @@ theorem wins_iff (Q : Cut) (winner turn : Player) :
     simp
   cases winner <;> cases turn <;> simp [Wins, hl, hr]
 
-/-- The sum presentation starting with a distinguished cut. -/
-def withComponents (Q : Cut) : List Cut → Cut
-  | [] => Q
-  | K :: ks => (Q.withComponents ks).add K
-
-@[simp] theorem value_withComponents (Q : Cut) (ks : List Cut) :
-    (Q.withComponents ks).value = Q.value + total ks := by
-  induction ks with
-  | nil => simp [withComponents]
-  | cons K ks ih => rw [withComponents, value_add, ih, total_cons]; abel
-
 /-- The option formula marks which component was played in. It applies to repeated components. -/
 theorem mem_options_withComponents (Q : Cut) (ks : List Cut) (p : Player) (g : Game.{0}) :
     g ∈ (Q.withComponents ks).options p ↔

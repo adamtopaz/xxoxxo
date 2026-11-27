@@ -15,13 +15,14 @@ import Book.Windows
 import Book.Consequences
 import Book.Strategies
 import Book.Decorations
+import Book.Guide
 
 open Verso.Genre Manual
 open Book
 
-#doc (Manual) "Clobber and affine periodicity" =>
+#doc (Manual) "Robust Clobber and periodic games" =>
 %%%
-shortTitle := "Clobber and affine periodicity"
+shortTitle := "Robust Clobber and periodic games"
 %%%
 
 Place two black stones and a white stone on a path. Repeat the pattern as many times as you like,
@@ -52,7 +53,10 @@ cells in phase adds exactly $`u`. Establishing this law is the substance of the 
 The first five chapters follow the original proof from the rules of play to the checked
 Lean theorem. The {ref "affine-comparison"}[finite comparison theorem] explains which parts
 survive when a board has a different background, when the players join its ends to make
-a cycle, or when only one side of an inequality can be certified.
+a cycle, or when only one side of an inequality can be certified. The
+{ref "bounded-strategies"}[stock game] gives a stronger test. The
+{ref "decorated-paths"}[two-ended boards] illustrate how to retain fixed decorations during an induction.
+To trace a particular calculation, follow {ref "proof-guide"}[the example with 31 blocks].
 
 {include 1 Book.Play}
 
@@ -73,3 +77,5 @@ a cycle, or when only one side of an inequality can be certified.
 {include 1 Book.Strategies}
 
 {include 1 Book.Decorations}
+
+{include 1 Book.Guide}

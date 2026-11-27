@@ -52,8 +52,7 @@ For two-stone caps we can check a smaller collection. The first kind is the fami
 twelve ordinary endpoint types. The second retains one intact cap, one far-end stone,
 and interior phase zero or two. A right cap can be read from the other end. Reversing
 `xxo` gives `oxx`, which accounts for phase two. The third kind retains both caps and
-has length $`3t+4`. A single fragment can retain both full caps only before the first
-capture. In the formal proof {name}`Xxoxxo.Decorated.reachableCap_fragments` verifies
+has length $`3t+4`. After a capture, neither fragment retains both full caps. In the formal proof {name}`Xxoxxo.Decorated.reachableCap_fragments` verifies
 closure using literal words, and {name}`Xxoxxo.value_reverse` justifies reflection.
 
 The initial shifts run from length $`34` through $`73`. At each length there are

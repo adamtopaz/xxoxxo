@@ -25,7 +25,7 @@ run_cmd do
     ``value_le_zero_of_even_white_runs, ``zero_le_value_of_even_black_runs,
     ``value_eq_zero_of_even_runs, ``value_evenRunWord,
     ``Decorated.StockGame.comparison_of_finite_tests, ``Decorated.StockGame.passes_of_direct_witness,
-    ``Decorated.comparison_of_references, ``Decorated.stock_no_direct_right_witness,
+    ``Decorated.short_game_comparison_of_finite_tests, ``Decorated.comparison_of_references, ``Decorated.stock_no_direct_right_witness,
     ``Decorated.stock_translation_identity, ``Decorated.jValue_add_up_lt_succ,
     ``Decorated.CoordinateWindow.compress, ``Decorated.exists_fixed_edges_repeat,
     ``Decorated.fixed_edges_card, ``Decorated.fixedWidthWindow, ``Decorated.capped_family_periodicity,
