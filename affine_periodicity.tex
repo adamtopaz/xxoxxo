@@ -1,0 +1,609 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor,listings}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Finite certificates for affine periodicity in partizan games}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\word}[1]{\text{\texttt{#1}}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\game}[2]{\{\,#1\mid #2\,\}}
+\colorlet{codegray}{black!4}
+\lstset{language=Python,basicstyle=\small\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,backgroundcolor=\color{codegray},
+  frame=single,framerule=0pt,framesep=6pt,xleftmargin=6pt,xrightmargin=6pt}
+
+\title{Finite certificates for affine periodicity\\in partizan games}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We generalize the \(\word{xxoxxo}\) proof to a finite verification
+theorem for normal-play partizan games. The theorem certifies exact
+values or one-sided bounds when the values assigned to smaller
+positions make the option sets translate by game addition. The
+translation can involve several independent increments. We apply
+it to periodic Clobber on paths and cycles, including an affine
+lower bound for \((\word{xxxo})^t\). The finite computations use
+an exact short-game evaluator included in the appendix.
+\end{abstract}
+
+\section{The finite comparison theorem}
+
+Work in the ordered additive group of short normal-play partizan
+game values. A presentation \(\game{L}{R}\) is determined by the
+sets of values of its Left and Right options. In particular,
+different presentations can define the same value. Write
+\(L+S=\{l+S:l\in L\}\). We use Conway's recursive comparison
+\begin{equation}\label{eq:comparison}
+ A\le B
+ \ \Longleftrightarrow\
+ (\forall a\in A^{\rm L},\ B\nleq a)
+ \ \text{and}\
+ (\forall b\in B^{\rm R},\ b\nleq A).
+\end{equation}
+One consequence is domination. A Left option can be dropped when
+another Left option is at least as large, and a Right option can
+be dropped when another Right option is at most as large. A
+second consequence is monotonicity of the cut: if each Left
+option of \(A\) is at most some Left option of \(B\), and each
+Right option of \(B\) is at least some Right option of \(A\), then
+\(A\le B\). Indeed either failure in \eqref{eq:comparison} would,
+by transitivity, contradict a game's comparison with itself.
+The same order test proves domination in both directions.
+
+Suppose that a family of game values \(G_x\) is indexed by a
+well-founded set of states. For each state and player, a move
+specifies a finite sum of smaller-state values, with an optional
+fixed short game added. Each state has finitely many moves.
+Given proposed game values \(C_x\), evaluate each such move
+with the smaller-state values \(C_y\) in place of \(G_y\).
+Let \(L_x,R_x\) be the option sets so obtained, and set
+\[
+                          Q_x=\game{L_x}{R_x}.
+\]
+The two cut operations, one using the actual values and the
+other the proposed values, use the same move rules.
+
+\begin{theorem}[Affine comparison from finite data]\label{thm:abstract}
+Fix a finite set of exceptional states and a finite set of
+reference states. For each reference \(b\), fix a finite list of
+short games \(K_{b,1},\ldots,K_{b,s_b}\), each with a chosen
+presentation. Suppose every nonexceptional \(x\) has a
+reference \(b\) and nonnegative integers \(m_1,\ldots,m_{s_b}\)
+such that, writing \(S=\sum_i m_iK_{b,i}\),
+\begin{equation}\label{eq:cov}
+       C_x=C_b+S,\qquad L_x=L_b+S,\qquad R_x=R_b+S.
+\end{equation}
+Then the following finite tests imply \(C_x\le G_x\) for all
+states.
+\begin{enumerate}
+\item At exceptional \(x\), \(C_x\le G_x\).
+\item At each reference \(b\), \(C_b\le Q_b\).
+\item For each Left option \(a\) in the chosen presentation
+  of each \(K=K_{b,i}\), some \(l\in L_b\) satisfies
+  \[
+                           Q_b+a\le l+K.
+  \]
+\end{enumerate}
+Dually, \(C_x\ge G_x\) follows from the reversed comparisons in
+the first two tests and the Right witnesses
+\(r+K\le Q_b+a\) with \(r\in R_b\) for every Right option \(a\)
+of \(K\). The two tests can use different proposals and different
+reference data. If both succeed for the same proposal, then
+\(C_x=G_x\) everywhere.
+\end{theorem}
+
+\begin{proof}
+Consider \(Q_b+S\) in the presentation given by the disjunctive
+sum. A move in \(Q_b\) produces an option in \(L_b+S\) or
+\(R_b+S\). A Left move in a copy of \(K\) leaves a game of
+value \(Q_b+S-K+a\). Adding \(S-K\) to the witness inequality
+shows that \(l+S\) dominates this option. Thus we can delete
+all Left options added by moving in the summands of \(S\).
+Dropping the corresponding additional Right options weakly
+increases the value by monotonicity, so
+\[
+             Q_b+S\le \game{L_b+S}{R_b+S}=Q_x.
+\]
+This yields \(C_x\le Q_x\) by the second test and
+\eqref{eq:cov}. By well-founded induction every proposed
+smaller value is at most its actual value. Addition preserves
+order, so the options specified by each move give \(Q_x\le G_x\)
+by monotonicity. The first test handles the exceptional states.
+Negation proves the upper bound.
+\end{proof}
+
+The theorem allows negative or fuzzy increments, increments
+that depend on the reference, and several increments acting in
+independent directions. Its essential structural hypothesis is
+\eqref{eq:cov}, an equality of sets of option values.
+The witnesses account for the additional moves in the
+increments themselves.
+
+\section{Local splitting rules}
+
+An often useful way to obtain \eqref{eq:cov} is by a length
+parameter. Suppose that each move deletes between one and \(c\)
+cells and leaves at most \(r\) fragments. Pad with fragments of
+length zero for counting. Assume that one can grow any
+fragment of length at least \(T\) by \(d\) cells while
+retaining a legal move of the same player and the same
+residual types. Assume the inverse operation is available
+whenever the longer fragment has length at least \(T+d\).
+The other fragments and any fixed summands stay the same.
+Assign provisional fragment values with
+\(C_\tau(n+d)=C_\tau(n)+D\) for \(n\ge T\), for a common
+short game \(D\). Then the two evaluated option sets translate
+by \(D\) from \(n\) to \(n+d\) for every
+\begin{equation}\label{eq:threshold}
+                     n\ge rT+(r-1)d+c-r+1 .
+\end{equation}
+For the forward inclusion at least one fragment has length
+at least \(T\), since their total exceeds \(r(T-1)\).
+For the reverse inclusion at least one fragment has length
+at least \(T+d\), since their total is at least \(n+d-c\),
+which exceeds \(r(T+d-1)\). Resizing that fragment gives
+the required option on the other board in each direction.
+
+For example, in the finite impartial octal games one can take
+\(r=2\), let \(c\) be the largest allowed number of cells
+removed, and use \(D=0\). A zero increment has no additional
+moves. This recovers the finite-window
+Guy--Smith periodicity criterion for Grundy values
+\cite[Theorem~2.4]{siegel}. Here we use addition of \emph{game
+values}, which for impartial games means nim-sum.
+
+\subsection*{Arbitrary periodic Clobber interiors}
+
+Fix any nonempty binary word \(p\) of length \(a\), regarded as
+a repeated background. For \(n\ge2\), choose an interior phase
+\(s\) modulo \(a\) and arbitrary endpoint colors \(e,f\). A
+board of type \((s,e,f)\) has endpoints \(e,f\) and its
+\(n-2\) interior letters are the consecutive letters of the
+periodic background starting at \(s\). A legal clobber
+vacates its source, splitting the position into two fragments.
+It changes only the newly exposed endpoint across the cut.
+Each nontrivial fragment is therefore of the same general
+form, with its own phase and endpoints.
+
+Take \(d\) divisible by \(a\) and \(T\ge2\). In a move with
+zero-based source index \(i\) on a board of length \(n\), the
+two fragment lengths are \(i\) and \(n-1-i\). To extend the
+left fragment by \(d\), change the source to \(i+d\) and the
+board length to \(n+d\). To extend the right fragment by
+\(d\), keep the source \(i\) and change the length to \(n+d\).
+Keep the target direction in both cases. The source and
+target have the same indices modulo \(a\), and their
+endpoint or interior status is preserved because the
+resized fragment has length at least two on the shorter
+board. The cut-adjacent letters that survive a move also
+agree for the same reason. The interior phase of the left
+fragment remains \(s\), and that of the right fragment is
+\(s+i+1\) modulo \(a\). A fragment of length zero or one
+has value zero. This verifies the resize rule in both
+directions. By \eqref{eq:threshold}, the two option sets
+translate by \(D\) starting at \(B=2T+d\).
+
+Here is a convenient exact-value version. Define \(C_\tau(n)\)
+to be the actual value for \(n<T+d\), and extend the
+\(d\) seed values from \(T,\ldots,T+d-1\) by adding \(D\)
+per step of \(d\). Choose \(k\ge1\) and put \(K=kD\).
+The following tests suffice:
+\begin{enumerate}
+\item Check the proposed values for \(T+d\le n<B+kd\) for
+  every type.
+\item For each type and \(B\le h<B+kd\), check both witness
+  conditions of Theorem~\ref{thm:abstract} at \(Q_h\), using
+  the chosen presentation of \(K\).
+\end{enumerate}
+The first test identifies \(C_h=Q_h=G_h\) at the references
+since all option fragments are shorter. Every \(n\ge B+kd\)
+is \(h+jkd\) for a unique such \(h\) and \(j\ge1\).
+Both \(C\) and the option sets translate by \(jK\). The
+conclusion is the exact value shift
+\[
+                   G_\tau(n+d)=G_\tau(n)+D
+                   \qquad(n\ge T).
+\]
+To prove a lower bound instead, we may check \(C\le G\)
+for \(n<B\), and then \(C_h\le Q_h\) and the Left
+witnesses alone at \(B\le h<B+kd\). The lengths in the
+finite comparisons have explicit limits even when some
+follower families fail to have the proposed exact period.
+
+\section{Clobber consequences}
+
+Write \(u=\uparrow=\game{0}{*}\) and \(*=\game{0}{0}\).
+The table lists the parameters used below. The first three
+rows concern all interior phases and endpoint colors.
+\[
+\begin{array}{c|rrrr|l}
+ \text{interior background}&T&d&D&k&\text{conclusion}\\ \hline
+ \word{xxo}    &28&6&u&2&\text{exact}\\
+ \word{xxoo}   &6&4&0&1&\text{exact}\\
+ \word{xxxxoo} &43&6&0&1&\text{exact}\\
+ \word{xxxo}   &49&8&2u+*&1&\text{lower bound}
+\end{array}
+\]
+
+\subsection*{The original conjecture}
+
+For \(\word{xxo}\), use \(D=u\) and the presentation
+\(2u=\game{0}{u+*}\). The witness tests then read
+\[
+                  G_h\le l+2u,\qquad r+u\le G_h+* .
+\]
+The exact finite checks in the proof of the \(\word{xxoxxo}\)
+conjecture verify the shifts up to length \(73\) and these
+witnesses for \(62\le h\le67\). The other references
+\(68\le h\le73\) follow by translating the option sets and
+values by \(u\), using the already checked values through
+length \(73\). Equivalently one can use the proof with the
+six reference lengths and transport the witnesses before
+applying the two-step comparison. Thus the exact affine
+periodicity for \(\word{xxo}\) is a special case of
+Theorem~\ref{thm:abstract}. For whole blocks it yields
+\(\val((\word{xxo})^t)=\lceil t/2\rceil u\) by the checked
+initial values and the shift \(t\mapsto t+2\).
+
+\subsection*{Exact periods for two other backgrounds}
+
+The \(\word{xxoo}\) background has period four from length
+six for every phase and endpoint choice. The
+\(\word{xxxxoo}\) background has period six from length
+\(43\) for every such choice. The check is over new lengths
+\(10,\ldots,19\) and \(49,\ldots,97\), respectively, amounting
+to \(160\) and \(1{,}176\) identities with no witness tests
+because the increment is zero. For
+\(p=\word{xxoo}\), exact evaluations at \(t=1,2\) and
+periodicity give, for every \(t\ge1\),
+\[
+     \val(\word{o}p^t)=u,\qquad
+     \val(p^t\word{x})=-u,\qquad
+     \val(\word{o}p^t\word{x})=*.
+\]
+For \(p=\word{xxxxoo}\), let \(J(g)=\game{0}{g}\). The checks at
+\(4\le t\le8\) give
+\[
+              \val(\word{o}p^t)=J^3(u+*)
+              \qquad(t\ge4).
+\]
+Indeed the period reduces all \(t\ge9\) to the \(t=8\) value,
+since the shorter board in each step has length at least \(43\).
+
+There is also a direct result for words with even runs.
+If every interior run of a word has even length and its end
+runs have length at least two, its value is zero. In fact,
+if every interior run has even length and any singleton end
+run has color \(\word{x}\), its value is at most zero. To
+prove this, let Left make any move. The attacked white run
+had length at least two, so Right can immediately capture
+the moved black stone with the nearest stone of that white
+run. The two vacated cells separate the white stone on the
+target from the remaining fragments, so it is inert. On
+the source side, the black run loses one stone and becomes
+an end run if it survives. On the target side, the white
+run loses two stones. If previously interior, its remaining
+length is even, and if previously an end run, any remainder
+is monochromatic. If it disappears, the next run on that
+side is black. Thus all active fragments again satisfy the
+condition, with fewer stones. Induction gives the sum of
+their values at most zero. By \eqref{eq:comparison}, this
+Right reply after every Left move proves the claim. Exchanging
+colors gives the dual bound. This yields
+\(\val((\word{x}^{2a}\word{o}^{2b})^t)=0\) for all positive
+\(a,b,t\), independent of periodicity.
+
+\subsection*{The periodic \(\word{xxo}\) cycle}
+
+For \(t\ge1\), let \(Z_t\) be Clobber on the cycle of length
+\(3t\) colored by \(q^t\), for \(q=\word{xxo}\).
+Every player move cuts the cycle to one path. By rotations
+and reflection, there is one option value per player. A Left
+move leaves \(l_t=\val(\word{x}q^{t-1}\word{x})\). A Right
+move for \(t\ge2\) leaves
+\(r_t=\val(\word{oxo}q^{t-2}\word{xx})\), and \(r_1=*\).
+For example, in zero-based indices of the cycle, Left can
+move the stone at index \(1\) to index \(2\) and Right can
+move index \(2\) to index \(3\) for \(t\ge2\). Read the path
+starting at the target and ending just before the source.
+The other legal moves give the same respective values by
+symmetry.
+
+Both option values increase by \(u\) under \(t\mapsto t+2\)
+for \(t\ge10\), since the paths then have length \(3t-1\ge28\)
+and unchanged phases and endpoints. Use increment
+\(K=4u=\game{0}{3u+*}\) and the shift \(t\mapsto t+8\).
+For references \(10\le h\le17\), the checker verifies
+\[
+ Z_h=\lceil h/2\rceil u,\qquad
+ Z_h\le l_h+4u,\qquad r_h+4u\le Z_h+3u+* .
+\]
+All paths already have known values for the purpose of this
+application, so the evaluated cut is the actual cut.
+Apply Theorem~\ref{thm:abstract} with the eight reference
+values and the checked values for \(1\le t<18\).
+This gives the full formula
+\[
+        Z_t=
+        \begin{cases}
+           0 & t=2,\\
+           \lceil t/2\rceil u & t\ge1,\ t\ne2 .
+        \end{cases}
+\]
+
+\subsection*{An affine lower bound for \(\word{xxxo}\)}
+
+Take \(T=49\), \(d=8\), and \(D=2u+*\) with the
+presentation \(\game{0}{u}\). Define \(C\) from the actual
+values up to length \(56\) and extend by the affine rule for
+each type. For \(57\le n\le105\), the checker verifies
+\(C_n\le G_n\) for all types. For \(106\le h\le113\) it
+verifies \(C_h\le Q_h\) and the Left witness
+\(Q_h\le l+2u+*\). These are \(784\) initial comparisons
+and \(128\) comparisons of each kind on the references.
+In particular, \(G_n\ge C_n\) at every length and for every
+phase and endpoint choice.
+
+To state a consequence without the seed table, let
+\(a_t=t\) for \(t\) odd and \(a_t=t-1\) for \(t\) even, and
+let \(\epsilon_t=1\) for \(t\equiv1,2\pmod4\) and zero
+otherwise. Then for all \(t\ge1\)
+\[
+            \val((\word{xxxo})^t)\ \ge\ a_tu+\epsilon_t * .
+\]
+The checker verifies this inequality for the actual positions
+at \(1\le t\le14\). At \(t=13,14\) the lengths are \(52,56\),
+so these checks also give the desired inequality for the
+proposals at the two seeds. From either seed increasing
+\(t\) by two increases both the proposal and the bound by
+\(2u+*\), since \(*+*=0\). This proves the displayed bound
+everywhere. It is a one-sided result given by the
+comparison theorem without computing an exact value formula
+for the \(\word{xxxo}\) family.
+
+\appendix
+\section{Reproducible finite checks}
+
+The following Python 3.9+ checker uses only the standard
+library. Extract the listing from this LaTeX source to run
+it as one file. The game engine is the one in the original
+\(\word{xxoxxo}\) proof. For completeness, it stores an
+option pair as a node whose children have already been
+constructed. The function \texttt{le} is
+\eqref{eq:comparison}; recursive calls strictly reduce the
+sum of the two game-tree heights. Equality is mutual
+comparison, and addition uses the options of each summand.
+Empty and monochromatic words are zero, and word reflection
+preserves the game. The move generator evaluates the two
+fragments formed by the removal of the source and the
+recoloring of the target.
+
+The only extra reduction, besides domination, is reversible
+bypass. If \(a\) is Left's option in \(G\) and has a Right
+reply \(b\le G\), replace \(a\) by the Left options of \(b\),
+giving \(H\). The new options cannot be at least \(G\),
+since no Left option of \(b\) is at least \(b\); hence
+\(H\le G\) by \eqref{eq:comparison}. Also \(b\le H\) by
+that test, since \(b\)'s Left options occur in \(H\) and no
+Right option of \(H\) is at most \(b\le G\). So \(H\nleq a\),
+and the test now gives \(G\le H\). The Right rule is dual.
+The reducer breaks ties by node index so that any deleted
+dominated option has a surviving dominator. Both reductions
+strictly decrease the multiset of option heights.
+
+\begin{lstlisting}
+from functools import cache
+from itertools import product
+
+# A node is an index into the table of option pairs.
+nodes = []
+
+@cache
+def node(left, right):
+    nodes.append((left, right))
+    return len(nodes) - 1
+
+zero = node((), ())
+
+@cache
+def le(a, b):
+    if a == b:
+        return True
+    return (not any(le(b, x) for x in nodes[a][0])
+            and not any(le(y, a) for y in nodes[b][1]))
+
+def eq(a, b):
+    return le(a, b) and le(b, a)
+
+def brace(left, right):
+    return reduce_game(tuple(sorted(set(left))),
+                       tuple(sorted(set(right))))
+
+@cache
+def reduce_game(left, right):
+    # A tie retains the smaller ID.
+    def dominates(better, worse):
+        return (le(worse, better)
+                and (better < worse or not le(better, worse)))
+
+    new_left = tuple(x for x in left
+                     if not any(dominates(y, x) for y in left))
+    # For Right, use the reverse order and the same tie convention.
+    new_right = tuple(x for x in right
+                      if not any(le(y, x) and
+                                 (y < x or not le(x, y))
+                                 for y in right))
+    if (new_left, new_right) != (left, right):
+        return reduce_game(new_left, new_right)
+
+    a = node(left, right)
+    for x in left:
+        for y in nodes[x][1]:
+            if le(y, a):
+                return brace([z for z in left if z != x]
+                             + list(nodes[y][0]), right)
+    for x in right:
+        for y in nodes[x][0]:
+            if le(a, y):
+                return brace(left, [z for z in right if z != x]
+                             + list(nodes[y][1]))
+    return a
+
+def add(a, b):
+    return add_sorted(min(a, b), max(a, b))
+
+@cache
+def add_sorted(a, b):
+    if a == zero:
+        return b
+    al, ar = nodes[a]
+    bl, br = nodes[b]
+    return brace([add(x, b) for x in al] + [add(a, x) for x in bl],
+                 [add(x, b) for x in ar] + [add(a, x) for x in br])
+
+star = brace([zero], [zero])
+up = brace([zero], [star])
+
+@cache
+def ups(k):
+    if k == 0:
+        return zero
+    return add(up, ups(k - 1))
+
+def value(word):
+    if 'x' not in word or 'o' not in word:
+        return zero
+    return value_ordered(min(word, word[::-1]))
+
+@cache
+def value_ordered(word):
+    return brace(options(word, 'x'), options(word, 'o'))
+
+def options(word, player, evaluate=value):
+    for i, color in enumerate(word):
+        if color != player:
+            continue
+        if i > 0 and word[i - 1] != player:
+            yield add(evaluate(word[:i - 1] + player),
+                      evaluate(word[i + 1:]))
+        if i + 1 < len(word) and word[i + 1] != player:
+            yield add(evaluate(word[:i]), evaluate(player + word[i + 2:]))
+
+
+def types(pattern):
+    return product(range(len(pattern)), 'xo', 'xo')
+
+def word(pattern, n, phase, left, right):
+    return left + ''.join(pattern[(phase+j) % len(pattern)]
+                          for j in range(n-2)) + right
+
+def require(test, *where):
+    if not test:
+        raise AssertionError(where)
+
+def check_zero_period(pattern, t0):
+    d = len(pattern)
+    # Threshold for option covariance is 2*t0+d.
+    for n in range(t0+d, 2*t0+2*d):
+        for tau in types(pattern):
+            a = value(word(pattern, n, *tau))
+            b = value(word(pattern, n-d, *tau))
+            require(eq(a, b), pattern, n, tau)
+
+def check_xxoo():
+    check_zero_period('xxoo', 6)
+    down = brace([star], [zero])
+    for t in (1, 2):
+        p = 'xxoo' * t
+        require(eq(value('o'+p), up), 'xxoo Left end', t)
+        require(eq(value(p+'x'), down), 'xxoo Right end', t)
+        require(eq(value('o'+p+'x'), star), 'xxoo both ends', t)
+
+def check_xxxxo_o():
+    p = 'xxxxoo'
+    check_zero_period(p, 43)
+    target = add(up, star)
+    for _ in range(3):
+        target = brace([zero], [target])
+    for t in range(4, 9):
+        require(eq(value('o'+p*t), target), 'xxxxoo Left end', t)
+
+def check_cycles():
+    four = ups(4)
+    three_star = add(ups(3), star)
+    require(eq(four, brace([zero], [three_star])), 'four up')
+    for t in range(1, 18):
+        l = value('x' + 'xxo'*(t-1) + 'x')
+        r = star if t == 1 else value('oxo' + 'xxo'*(t-2) + 'xx')
+        g = brace([l], [r])
+        c = zero if t == 2 else ups((t+1)//2)
+        require(eq(g, c), 'cycle', t)
+        if t >= 10:
+            require(le(g, add(l, four)), 'cycle Left witness', t)
+            require(le(add(r, four), add(g, three_star)),
+                    'cycle Right witness', t)
+
+def check_xxxo_lower():
+    p = 'xxxo'
+    t0, d = 49, 8
+    b = 2*t0+d
+    k = add(ups(2), star)
+    require(eq(k, brace([zero], [up])), 'two up and star')
+
+    @cache
+    def candidate(w):
+        n = len(w)
+        if n < t0+d:
+            return value(w)
+        h = t0+(n-t0) % d
+        a = value(w[:h-1] + w[-1])
+        for _ in range((n-h)//d):
+            a = add(a, k)
+        return a
+
+    for n in range(t0+d, b+d):
+        for tau in types(p):
+            w = word(p, n, *tau)
+            c = candidate(w)
+            if n < b:
+                require(le(c, value(w)), 'xxxo initial', n, tau)
+            else:
+                L = tuple(options(w, 'x', candidate))
+                R = tuple(options(w, 'o', candidate))
+                q = brace(L, R)
+                require(le(c, q), 'xxxo cut', n, tau)
+                require(any(le(q, add(l, k)) for l in L),
+                        'xxxo Left witness', n, tau)
+    for t in range(1, 15):
+        a = t if t % 2 else t-1
+        e = t % 4 in (1, 2)
+        target = add(ups(a), star if e else zero)
+        require(le(target, value(p*t)), 'xxxo explicit bound', t)
+
+if __name__ == '__main__':
+    check_xxoo()
+    check_xxxxo_o()
+    check_cycles()
+    check_xxxo_lower()
+    print('All generalization certificates verified.')
+\end{lstlisting}
+
+\begin{thebibliography}{9}
+\bibitem{siegel}
+A.~N.~Siegel.
+\newblock Mis\`ere games and mis\`ere quotients.
+\newblock In \emph{Games of No Chance 5}, MSRI Publications 70,
+pp.~169--192, 2017.
+\newblock \href{https://library.slmath.org/books/Book70/files/book70-190301-all.pdf}
+ {Proceedings PDF}.
+\end{thebibliography}
+\end{document}
