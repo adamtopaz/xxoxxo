@@ -1,5 +1,13 @@
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
 import Xxoxxo.Board
-import Xxoxxo.Certificate.Reflection
+import Xxoxxo.Certificate.Kernel
+public meta import Xxoxxo.Certificate.Reflection
 
 /-!
 # Proof-producing evaluation of concrete boards
@@ -35,6 +43,10 @@ private theorem certifyWordValue (w : Word) (L R : List Game.{0}) (g : Game.{0})
     (hL : optionValues value w .x = L) (hR : optionValues value w .o = R)
     (hgame : gameFromOptions L R = g) : value w = g := by
   rw [value_eq_gameFromOptions, hL, hR, hgame]
+
+end
+
+public meta section
 
 open Lean Elab Command
 
@@ -113,7 +125,7 @@ private def declareWord (line : String) : CommandElabM Unit := do
   liftCoreM <| Lean.addDecl (.defnDecl {
     name := wordName n, type := wordType, value := listExpr stoneType 0 letters,
     levelParams := [], hints := .abbrev, safety := .safe
-  })
+  }) (forceExpose := true)
   let (hL, L) ← declareWordOptions n true (← readIds left)
   let (hR, R) ← declareWordOptions n false (← readIds right)
   let result ← readNat result

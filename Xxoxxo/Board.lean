@@ -1,5 +1,12 @@
-import Xxoxxo.Board.Geometry
-import Xxoxxo.Game
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
+public import Xxoxxo.Board.Geometry
+public import Xxoxxo.Game
 
 /-! # The value of a linear Clobber board
 
@@ -7,10 +14,12 @@ A move leaves a permanent vacancy. Play on the surviving words is independent,
 so the option at that move is the disjunctive sum of the two fragment values.
 -/
 
+public section
+
 namespace Xxoxxo
 
 /-- The list of option values computed from an assignment on the fragments. -/
-noncomputable def optionValues (assign : Word → Game.{0}) (w : Word) (p : Stone) :
+@[expose] noncomputable def optionValues (assign : Word → Game.{0}) (w : Word) (p : Stone) :
     List Game.{0} :=
   (fragments w p).map fun pair => assign pair.1 + assign pair.2
 

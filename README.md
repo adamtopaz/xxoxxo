@@ -38,3 +38,7 @@ python3 -m http.server --directory _out/html-multi 8000
 Open `http://localhost:8000/` to read the book. The audit checks the transitive axioms of both public theorems against `propext`, `Classical.choice`, and `Quot.sound`.
 
 The checked-in certificate can be regenerated with `python3 scripts/generate_certificate.py` (Python 3.10 or later, standard library). The generator proposes game nodes, comparisons, sums and board evaluations. Lean constructs and checks proofs for these proposals against the legal moves of the actual words. CI regenerates the data, builds the theorems, checks the axioms and publishes the Verso book.
+
+## License
+
+The Lean code, certificate tools and data, and Verso book are released under the [Apache License 2.0](LICENSE).

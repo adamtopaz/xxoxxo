@@ -1,4 +1,10 @@
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
 import VersoManual
+import Xxoxxo.Certificate
 import Xxoxxo.Conjecture
 
 open Verso.Genre Manual
@@ -21,6 +27,7 @@ Here {name}`Xxoxxo.repeatXXO` concatenates a list of three stones $`t` times.
 its two fragment values. The codomain `Game` is the quotient of partizan games by mutual
 comparison. Equality in the displayed statements thus has the usual combinatorial-game
 meaning, even when two positions have different trees of legal plays.
+The two proofs are collected in [the conjecture module](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Conjecture.lean).
 
 # How the finite evidence reaches the kernel
 
@@ -61,6 +68,8 @@ The {ref "endpoints"}[argument about cuts] is
 {name}`Xxoxxo.endpoint_periodicity_of_finite_checks`, which makes the finite assumptions
 explicit. The unconditional theorem above applies it to
 {name}`Xxoxxo.bounded_shift` and {name}`Xxoxxo.bounded_witnesses`.
+The substitutions and bounds in the induction are in
+[the periodicity module](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Periodicity.lean).
 
 From a checkout with Elan installed, the following commands fetch the Mathlib cache,
 check the proof, and report the transitive axioms used by the two main results.

@@ -1,4 +1,13 @@
-import Xxoxxo.Certificate.BoardReflection
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
+public import Xxoxxo.Board
+public import Xxoxxo.Certificate.Kernel
+public meta import Xxoxxo.Certificate.BoardReflection
 
 /-!
 # The bounded Clobber cases
@@ -7,6 +16,8 @@ These rules transfer the comparisons and sums in the certificate to equations an
 inequalities for the actual boards. The generated conclusions use the endpoint family and
 the repeated `xxo` word directly.
 -/
+
+public section
 
 namespace Xxoxxo.Certificate
 
@@ -49,6 +60,18 @@ theorem certify_main (t : Nat) (a b : Game.{0}) (boardValue : value (repeatXXO t
     (count : multiples ((t + 1) / 2) = b) (same : a = b) : MainCase t :=
   boardValue.trans (same.trans count.symm)
 
+@[expose] def phaseZero : Fin 3 := 0
+@[expose] def phaseOne : Fin 3 := 1
+@[expose] def phaseTwo : Fin 3 := 2
+
+end Xxoxxo.Certificate
+
+end
+
+public meta section
+
+namespace Xxoxxo.Certificate
+
 open Lean Elab Command
 
 private def multipleName (n : Nat) : Name := .num `Xxoxxo.Certificate.multiple n
@@ -69,10 +92,6 @@ private def declareMultiple (n : Nat) : CommandElabM Unit := do
   let proof := mkApp5 (mkConst ``multiple_succ) (mkNatLit (n - 1)) a b prev sum
   declareTheorem (multipleName n)
     (equality gameType gameLevel (mkApp (mkConst ``multiples) (mkNatLit n)) b) proof
-
-private def phaseZero : Fin 3 := 0
-private def phaseOne : Fin 3 := 1
-private def phaseTwo : Fin 3 := 2
 
 private def endsExpr (phase left right : String) : CommandElabM Expr := do
   let phase ← match phase with

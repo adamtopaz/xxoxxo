@@ -1,7 +1,18 @@
-import Xxoxxo.Certificate
-import Xxoxxo.Periodicity
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
 
-/-! # The value of concatenated copies of `xxo` -/
+import Xxoxxo.Certificate
+public import Xxoxxo.Periodicity
+
+/-!
+# The value of concatenated copies of `xxo`
+-/
+
+public section
 
 namespace Xxoxxo
 
@@ -26,3 +37,5 @@ theorem xxoxxo_conjecture (t : ℕ) : value (repeatXXO t) = ((t + 1) / 2) • up
     rw [hstep, ih (t - 2) (by omega), hcount, add_nsmul, one_nsmul]
 
 end Xxoxxo
+
+end

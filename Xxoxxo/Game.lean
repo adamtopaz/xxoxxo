@@ -1,5 +1,12 @@
-import CombinatorialGames.Game.Basic
-import CombinatorialGames.Game.Special
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
+public import CombinatorialGames.Game.Basic
+public import CombinatorialGames.Game.Special
 import CombinatorialGames.Tactic.GameCmp
 
 /-!
@@ -8,6 +15,8 @@ import CombinatorialGames.Tactic.GameCmp
 An option list presents the set of its entries. The comparison formula and the sum formula
 allow us to work with these presentations directly in the quotient by game equivalence.
 -/
+
+@[expose] public section
 
 namespace Xxoxxo
 
@@ -149,3 +158,5 @@ theorem gameFromOptions_translate_two_up {L R : List Game.{0}}
   · exact fun x hx ↦ ⟨x, List.mem_append_left _ hx, le_rfl⟩
 
 end Xxoxxo
+
+end

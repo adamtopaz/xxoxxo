@@ -1,4 +1,11 @@
-import Xxoxxo.Board
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
+public import Xxoxxo.Board
 
 /-!
 # Endpoint periodicity from finite checks
@@ -10,7 +17,7 @@ from a board twelve cells shorter.
 
 namespace Xxoxxo
 
-noncomputable section
+public noncomputable section
 
 private def assignedFamily (n : ℕ) (ends : Ends) : Game.{0} :=
   if n < 28 then value (family n ends)

@@ -1,5 +1,12 @@
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
 import Xxoxxo.Certificate.Kernel
-import Lean
+public meta import Lean
 
 /-!
 # Proof-producing commands for game certificates
@@ -8,6 +15,8 @@ The generator supplies option lists, comparison witnesses and proposed sums. The
 translate those rows into definitions and proof terms. Lean's kernel checks each row using
 the corresponding proof rule in `Certificate.Kernel`.
 -/
+
+public meta section
 
 namespace Xxoxxo.Certificate
 
@@ -80,7 +89,7 @@ private def declareNode (line : String) : CommandElabM Unit := do
   let value := mkGame (← readGameList left) (← readGameList right)
   liftCoreM <| Lean.addDecl (.defnDecl {
     name, type := gameType, value, levelParams := [], hints := .abbrev, safety := .safe
-  })
+  }) (forceExpose := true)
 
 private structure Shape where
   left : Expr

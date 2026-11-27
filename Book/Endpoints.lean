@@ -1,6 +1,13 @@
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
 import VersoManual
+import Book.Diagram
 
 open Verso.Genre Manual
+open Book
 
 #doc (Manual) "Twelve types of fragment" =>
 %%%
@@ -41,6 +48,13 @@ Suppose a move starts at cell $`i` and goes one cell left or right. The fragment
 are $`i` and $`n-1-i`. To grow the left fragment, move the source and the target six
 places to the right in the longer word. To grow the right one, leave them in place.
 In either case keep the direction of capture.
+
+For example, on the 62-cell word of type $`(1,\mathtt{x},\mathtt{o})` Left can move from cell 31 to
+cell 32. Six new cells on the left move the capture to cells 37 and 38. Six on the
+right keep the capture at 31 and 32.
+
+:::resizedCapture
+:::
 
 Choose a fragment of length at least 28 to grow. The distances to the endpoint on the
 unchanged side stay fixed. On the resized side, even the target is far from the outer

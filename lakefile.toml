@@ -1,5 +1,6 @@
 name = "xxoxxo"
 version = "0.1.0"
+license = "Apache-2.0"
 keywords = ["math"]
 defaultTargets = ["Xxoxxo"]
 
@@ -30,3 +31,5 @@ name = "Xxoxxo"
 
 [[lean_lib]]
 name = "Book"
+# Verso chapters use #doc and Markdown headings as their source format.
+leanOptions = { weak.linter.mathlibStandardSet = false }

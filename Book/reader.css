@@ -64,3 +64,17 @@ main table.tabular { width: 100%; border-collapse: collapse; font-size: 0.96rem;
   .stone-line { gap: 1px; }
   .tabular td, .tabular th { padding-inline: 0.3em; }
 }
+
+.cut-figure { margin: 1.6rem 0; font-family: var(--verso-structure-font-family); }
+.cut-row { display: grid; grid-template-columns: 7.2rem 1fr; gap: 0.35rem; align-items: center; margin: 0.5rem 0; }
+.cut-label { font-size: 0.93rem; font-weight: 550; }
+.cut-track { display: grid; align-items: center; text-align: center; }
+.cut-left, .cut-right { padding: 0.35em 0; border: 1px solid #3b675a; font-size: 0.9rem; }
+.cut-left { color: #fff; background: #315f52; border-radius: 0.25em 0 0 0.25em; }
+.cut-right { color: #27473c; background: #e4eee6; border-radius: 0 0.25em 0.25em 0; }
+.cut-gap { min-width: 0.7rem; font-weight: bold; }
+.cut-figure figcaption { font-size: 0.91rem; color: #40584f; margin-top: 0.65em; }
+@media (max-width: 500px) {
+  .cut-row { grid-template-columns: 5rem 1fr; }
+  .cut-label, .cut-left, .cut-right { font-size: 0.81rem; }
+}

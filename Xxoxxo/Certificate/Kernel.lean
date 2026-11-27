@@ -1,4 +1,11 @@
-import Xxoxxo.Game
+/-
+Copyright (c) 2026 The xxoxxo contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The xxoxxo contributors
+-/
+module
+
+public import Xxoxxo.Game
 
 /-!
 # Proof rules for the finite game certificates
@@ -6,6 +13,8 @@ import Xxoxxo.Game
 The certificate describes games by ordered option lists and reuses already proved comparisons
 and sums. These lemmas are the rules used to build the resulting proof terms.
 -/
+
+@[expose] public section
 
 namespace Xxoxxo.Certificate
 
