@@ -191,7 +191,8 @@ theorem repeatXXO_succ (t : ℕ) : repeatXXO (t + 1) = [.x, .x, .o] ++ repeatXXO
     simp only [List.length_append, List.length_cons, List.length_nil, ih]
     omega
 
-private theorem repeatXXO_getElem? {t i : ℕ} (hi : i < 3 * t) :
+/-- Indexing a repeated block agrees with the periodic background. -/
+theorem repeatXXO_getElem? {t i : ℕ} (hi : i < 3 * t) :
     (repeatXXO t)[i]? = some (pattern i) := by
   induction t generalizing i with
   | zero => omega

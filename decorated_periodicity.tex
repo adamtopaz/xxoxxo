@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.03in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor,listings}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Decorated periodic Clobber and finite comparison certificates}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\word}[1]{\text{\texttt{#1}}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\game}[2]{\{\,#1\mid #2\,\}}
+\colorlet{codegray}{black!4}
+\lstset{language=Python,basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,backgroundcolor=\color{codegray},
+  frame=single,framerule=0pt,framesep=6pt,xleftmargin=6pt,xrightmargin=6pt}
+\title{Decorated periodic Clobber and finite\\comparison certificates}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Arbitrary fixed prefixes and postfixes can be included in a
+finite periodicity certificate by recording a bounded number of
+letters at each end. Several repeated blocks with separate
+length parameters can be treated in the same way. We give a
+comparison theorem that allows finite strategies in place of
+direct domination of the extra moves in a game-valued increment.
+It contains the earlier exact and one-sided periodicity results.
+As a new application, we determine the values of
+\(a(\word{xxo})^t b\) for all \(t\) and
+\(a,b\in\{\word{xx},\word{oo}\}\).
+\end{abstract}
+
+\section{Finite comparison with translated cuts}
+
+All games here are short normal-play partizan games. Write
+\(u=\uparrow=\game{0}{*}\), with \(*=\game{0}{0}\).
+Game equality and inequality mean Conway value comparison.
+For sets of game values \(L,R\) and a game \(S\), define
+\[
+                 Q(S)=\game{L+S}{R+S},
+       \qquad L+S=\{l+S:l\in L\}.
+\]
+The shift of a cut translates each option. Adding a game to a
+cut also brings the moves of that game into the sum. The
+comparison problem is to decide inequalities such as
+\begin{equation}\label{eq:compare}
+                       A+S\le Q(S),
+       \qquad S=\sum_{i=1}^d m_iK_i,\quad m_i\in\mathbb N ,
+\end{equation}
+for fixed short games \(A,K_1,\ldots,K_d\) and fixed finite
+option sets.
+
+\begin{theorem}[Finite comparison by bounded strategies]
+\label{thm:game}
+Fix positive integers \(B_1,\ldots,B_d\). The following test,
+if successful, proves \eqref{eq:compare} for all
+\((m_1,\ldots,m_d)\). Its dual proves the reverse inequality.
+
+For each \(i\), consider either an exact stock
+\(m_i\in\{0,\ldots,B_i-1\}\), or the range \(m_i\ge B_i\).
+Run the following finite game for each combination, with Right
+playing first and Left seeking a win.
+\begin{enumerate}
+\item Until a move in \(Q(S)\), the other playable components
+  are a follower \(F\) of \(-A\), initially \(-A\), and
+  copies of \(-K_i\). A used copy is one in which a move
+  has already been made. Track its current follower even if
+  it has become zero. For a range \(m_i\ge B_i\), represent
+  the stock by \(B_i\) copies. Reaching \(B_i\) used copies
+  in such a stock, before a move in \(Q(S)\), is declared a
+  loss for Left.
+\item A move in the cut chooses \(q\) from \(L\) or \(R\),
+  according to the player. Continue by adjudicating the
+  ordinary short game
+  \begin{equation}\label{eq:residual}
+                    q+F+\sum_{\text{used copies }(i,H)}(K_i+H)
+  \end{equation}
+  with the other player to move. Here \(H\) is the current
+  follower of that used copy of \(-K_i\).
+\item If no move is available before either of these events,
+  the usual normal-play rule applies.
+\end{enumerate}
+Left must win every one of the finite games. For the reverse
+inequality, interchange the initial player and the player
+whose win is required, and make the stock-limit event a loss
+for that required player.
+\end{theorem}
+
+\begin{proof}
+For a fixed stock vector consider the genuine comparison game
+\(Q(S)-A-\sum_i m_iK_i\). Its legal moves before the first
+move in the cut are exactly those described above, modulo
+interchanging unused copies of the same game. At every live
+symbolic position, a range stock has an unused copy because
+fewer than \(B_i\) have been used. Thus its exact size has no
+effect on the available kinds of move. At the cut move, the
+translated option is \(q+S\), and each untouched \(-K_i\)
+cancels its \(K_i\) in \(S\). This gives precisely
+\eqref{eq:residual}, independent of the untouched stock.
+A winning strategy in the finite model avoids the declared
+loss and so works for every actual size of the represented
+stock. Winning as Left with Right to move proves
+\eqref{eq:compare}. Finiteness follows because each stock
+is capped and each ordinary component is a short game.
+The dual argument proves the reverse inequality.
+\end{proof}
+
+This test can use replies in the other summands before
+making a move in the cut. The earlier domination test is
+the special case with a direct reply. When \(A=Q(0)\), a
+move in either copy of the untranslated cut can be answered
+in the other by the corresponding option. When Right moves
+in an unused \(-K_i\) to \(-a\), a Left move in the cut to
+\(l+S\) leaves \(l+K_i-A-a\). It wins for Left as second
+precisely when the witness \(A+a\le l+K_i\) holds. This
+strategy uses at most one copy before the move in the cut,
+so the test with \(B_i=2\) suffices. If the proposed anchor
+is only known to be at most \(Q(0)\), prove the comparison
+first for \(A=Q(0)\) and then apply transitivity.
+
+For a strict improvement at a fixed increment, take \(K=u\),
+\(L=\{2u+*\}\), \(R=\{*,u\}\), and \(A=Q(0)\). Neither
+\(r=*\) nor \(r=u\) satisfies \(r+u\le A+*\), so the direct
+Right test at this increment fails. The finite test with
+\(B_1=3\) passes in both directions. Thus
+\[
+             \game{2u+*+mu}{*+mu,\ u+mu}=A+mu
+\]
+for every \(m\ge0\).
+The appendix verifies the two failed comparisons and all
+eight finite strategy games.
+
+Option translation alone can give strict inequality at every
+step. Set \(J_n=\game{nu}{nu,\,nu+*}\). Then
+\(J_n+u<J_{n+1}\) for all \(n\ge0\). Indeed \(nu\le J_{n+1}\)
+by the order test, using its two Right options and its Left
+option \((n+1)u\). In particular \(J_{n+1}\nleq J_n\) and
+\(J_{n+1}\nleq nu+*\), since each game on the right has
+Right option \(nu\). This gives \(J_n+*\le J_{n+1}\):
+the two Left options of \(J_n+*\) are \(J_n\) and \(nu+*\),
+and each Right option of \(J_{n+1}\) lies above a Right
+option of \(J_n+*\). The options of \(J_n+u\) are those of
+\(J_{n+1}\) together with extra Left option \(J_n\) and
+extra Right option \(J_n+*\). The first cannot lie above
+\(J_{n+1}\), so \(J_n+u\le J_{n+1}\). The second is at
+most \(J_{n+1}\), ruling out the reverse comparison.
+
+\subsection*{Induction for recursively specified families}
+
+Let a state \(x\) have options that are sums of values of
+smaller states in a well-founded recursion, with fixed games
+also allowed in the sums. Assign it a proposed value \(C_x\).
+Let \(Q_x\) be the cut obtained by using the proposals in all
+the move sums. For a lower-bound proof, it is enough to
+establish the following.
+\begin{itemize}
+\item[\(\bullet\)] At a finite exceptional set, prove \(C_x\le G_x\)
+  directly, where \(G_x\) is the true value.
+\item[\(\bullet\)] For each other state, choose a reference from a finite
+  list, and express a comparison as
+  \[
+                    C_x\le A+S\le Q(S)\le Q_x .
+  \]
+  The middle inequality is tested once at each reference
+  by Theorem~\ref{thm:game}, with the fixed \(A,L,R,K_i\)
+  chosen there.
+\end{itemize}
+The outer comparisons often come from a shared translation
+\(C_x=C_b+S\) and exact translation of the option sets of
+\(Q_x\). For the last comparison it is enough that every Left
+option of \(Q(S)\) is dominated by a Left option of \(Q_x\)
+and every Right option of \(Q_x\) is at least some Right
+option of \(Q(S)\). This is the monotonicity of the cut in
+Conway order. Then well-founded induction gives
+\(Q_x\le G_x\): each option obtained using proposed follower
+values is at most the corresponding actual option.
+The upper-bound version is dual. The two bounds can use
+different states, reference cuts, increments, and tests.
+
+All of the earlier affine-certificate examples are instances
+with the direct strategies above. This includes the
+\(\word{xxo}\) path and cycle, using increments \(2u\) and
+\(4u\) in their respective comparison steps, the exact
+zero-drift periods for \(\word{xxoo}\) and \(\word{xxxxoo}\),
+and the \(2u+*\) lower-bound shift for \(\word{xxxo}\).
+A zero increment uses no stock.
+
+\section{Fixed decorations and several repeated blocks}
+
+Fix a word \(p\) of period length \(a\) over the two colors.
+Choose an integer \(M\ge1\). A long board is specified by
+its first and last \(M\) letters, the phase of its periodic
+interior, and its length. At length at least \(2M\) there
+are at most \(a2^{2M}\) types. Shorter boards are a finite
+collection. For fixed words \(A,B\), choose
+\(M\ge\max(1,|A|,|B|)\); then \(Ap^tB\), for all sufficiently
+large \(t\), is one of these types with fixed phase and
+fixed end letters. If a vacancy separates part of a decoration
+from the repeated block, the part beyond the vacancy is a
+fixed disjunctive summand.
+
+Every long follower segment remains in this family. Before
+recoloring, it is an interval of the original board. Its
+interior after trimming \(M\) letters at each end lies in
+the parent's periodic interior. Recoloring can only change
+an endpoint of the follower. Let \(d\) be a multiple of
+\(a\), let \(T\ge2M+2\), and suppose the proposed values of
+each type gain \(D\) under a length increase of \(d\) from
+length \(T\). For a move on a board of length \(n\), the two
+follower lengths sum to \(n-1\). When a follower has length
+at least \(T\), insert \(d\) cells strictly inside its
+periodic interior, away from its endpoints and the cut.
+This preserves the legality, color, and direction of the
+move. It preserves the type of each follower, and the longer
+board has the same type as the shorter one. The reverse
+operation is available when the longer follower has length
+at least \(T+d\). For \(n\ge2T+d\), a move on length \(n\)
+has a follower of length at least \(T\), and a move on
+length \(n+d\) has a follower of length at least \(T+d\).
+Thus both option sets translate by \(D\) in this whole range.
+
+One may instead use only the types reachable for given
+decorations. This can drastically reduce the finite checks
+and avoids requiring another decoration to have the same
+shift. The same argument applies to several varying lengths.
+Mark the blocks in
+\[
+                      A_0p_1^{t_1}A_1\cdots p_d^{t_d}A_d .
+\]
+A follower is an interval in this marked board with arbitrary
+endpoint colors. Its finite type records the marks it
+intersects, the substrings of the fixed words it retains,
+and the phases and colors at the ends of its periodic
+portions. For each periodic block separately, the number of
+its cells surviving a move is its original count less zero
+or one, distributed between the two followers. A long
+surviving interval within that marked block can be resized
+by a period without touching an interface, a recolored
+endpoint, or the move. This gives independent translations
+of the option sets whenever the proposed follower labels
+have the corresponding shifts.
+
+More generally, for any coordinate that is distributed over
+at most \(r\) retained portions and loses at most \(c\) cells
+per move, the same insertion/deletion proof works from
+\[
+                       rT+(r-1)d+c-r+1
+\]
+provided a portion of length \(T\) can be extended and a
+portion of length \(T+d\) can be shortened with its type and
+the move preserved. Above that threshold a long portion
+exists in each direction by the sum of the portion lengths.
+Compress each long coordinate to a finite reference interval
+independently. The resulting vector of counts is exactly the
+stock vector of Theorem~\ref{thm:game}. This reduction also
+applies to finite local splitting systems that have this
+resizing property.
+
+\section{Exact values for two-ended examples}
+
+Put \(q=\word{xxo}\). The following table gives the
+coefficient of \(u\) in \(\val(aq^t b)\).
+\[
+\begin{array}{c|cc}
+ & b=\word{xx} & b=\word{oo}\\ \hline
+ a=\word{xx}&\lceil t/2\rceil&\lfloor t/2\rfloor\\
+ a=\word{oo}&\lceil t/2\rceil&
+ \begin{cases}0&0\le t\le3\\ \lfloor t/2\rfloor&t\ge4.\end{cases}
+\end{array}
+\]
+In particular the \(\word{xx}\) and \(\word{oo}\) decorations
+can create disruptions at both ends of the periodic interior,
+beyond changing the two outermost colors.
+
+Use the following finite collection of long types.
+\begin{enumerate}
+\item Ordinary width-one periodic interiors with arbitrary
+  endpoints and all three phases.
+\item One retained cap \(a\in\{\word{xx},\word{oo}\}\),
+  followed by a periodic interior starting at phase \(0\)
+  or \(2\) in the indexing \(q_0q_1q_2=\word{xxo}\), and
+  one arbitrary far-end letter. Phase \(0\) handles a left
+  cap; phase \(2\) handles a reflected right cap, since the
+  reversal of \(q\) is \(\word{oxx}\).
+\item The four two-capped forms in the table, at lengths
+  \(n=3t+4\).
+\end{enumerate}
+A cut that keeps a full cap keeps its colors and the phase
+of the core next to it. If only one letter of a cap survives
+at a new end, the segment belongs to the ordinary width-one
+family. A cut cannot keep both caps in the same segment.
+Retain the cap labels when tracking followers, even when two
+descriptions happen to give the same board. All short segments
+are evaluated directly. These properties
+give closure under moves up to reflection, and inserting six
+cells in the middle of a sufficiently long segment keeps
+these types. Use the exact criterion with \(T=28\), \(d=6\),
+\(D=u\), and \(K=2u=\game{0}{u+*}\).
+The latter presentation follows by bypassing the reversible
+Left option \(u\) of \(2u\) through its Right option \(*\),
+using \(2u+*>0\).
+
+The checker verifies 856 shifts for these types at
+new lengths \(34,\ldots,73\), and the two witnesses for
+lengths \(62,\ldots,67\), for a total of 256 witness checks.
+The witnesses at \(68,\ldots,73\)
+are their translates, since actual and proposed values
+already agree through \(73\), and the option-set
+translation starts at length \(62\). From length \(74\)
+onward, compare to the representative in \(62,\ldots,73\)
+of the same type and length modulo \(12\). The finite
+comparison theorem proves the shift in every type from
+length \(28\). The checker compares the table directly
+through \(t=23\). Every table row then advances by \(u\)
+from \(t-2\) to \(t\) for \(t\ge24\), proving the formulas.
+
+The old cutoff does not transfer to every cap. For
+\(G_t=\val(\word{x}q^t\word{xox})\) the checker gives
+\(G_{t+2}>G_t+u\) at \(t=10,12,14\). In each case the
+shorter board has at least \(28\) cells. These strict
+comparisons concern the stated lengths. The general
+theorem supplies a new finite test for chosen proposals
+for such decorations.
+
+\appendix
+\section{Exact checker}
+
+The code below is self-contained Python 3.9+.
+The game engine implements the Conway comparison
+\(A\le B\) by ruling out \(B\le A^{\rm L}\) and
+\(B^{\rm R}\le A\). Repeated comparisons and game trees
+are shared. The two reductions are deletion of dominated
+options and the usual reversible bypass. For clarity,
+if \(G\) has Left option \(l\) with a Right reply \(r\le G\),
+replace \(l\) by the Left options of \(r\) to get \(H\).
+The new Left options cannot lie above \(G\) because
+\(r\le G\), so comparison gives \(H\le G\). Also \(r\le H\)
+since its Left options occur in \(H\) and \(r\le G\)
+excludes any shared Right option at most \(r\).
+Then \(H\nleq l\), which gives \(G\le H\). The dual rule
+handles Right. The sum of tree sizes decreases under either
+reduction if the sizes of options are counted with
+multiplicity. The stock test below implements the single
+increment case of Theorem~\ref{thm:game}.
+
+\begin{lstlisting}
+from functools import cache
+from itertools import product
+
+# A node is an index into the table of option pairs.
+nodes = []
+
+@cache
+def node(left, right):
+    nodes.append((left, right))
+    return len(nodes) - 1
+
+zero = node((), ())
+
+@cache
+def le(a, b):
+    if a == b:
+        return True
+    return (not any(le(b, x) for x in nodes[a][0])
+            and not any(le(y, a) for y in nodes[b][1]))
+
+def eq(a, b):
+    return le(a, b) and le(b, a)
+
+def brace(left, right):
+    return reduce_game(tuple(sorted(set(left))),
+                       tuple(sorted(set(right))))
+
+@cache
+def reduce_game(left, right):
+    # A tie retains the smaller ID.
+    def dominates(better, worse):
+        return (le(worse, better)
+                and (better < worse or not le(better, worse)))
+
+    new_left = tuple(x for x in left
+                     if not any(dominates(y, x) for y in left))
+    # For Right, use the reverse order and the same tie convention.
+    new_right = tuple(x for x in right
+                      if not any(le(y, x) and
+                                 (y < x or not le(x, y))
+                                 for y in right))
+    if (new_left, new_right) != (left, right):
+        return reduce_game(new_left, new_right)
+
+    a = node(left, right)
+    for x in left:
+        for y in nodes[x][1]:
+            if le(y, a):
+                return brace([z for z in left if z != x]
+                             + list(nodes[y][0]), right)
+    for x in right:
+        for y in nodes[x][0]:
+            if le(a, y):
+                return brace(left, [z for z in right if z != x]
+                             + list(nodes[y][1]))
+    return a
+
+def add(a, b):
+    return add_sorted(min(a, b), max(a, b))
+
+@cache
+def add_sorted(a, b):
+    if a == zero:
+        return b
+    al, ar = nodes[a]
+    bl, br = nodes[b]
+    return brace([add(x, b) for x in al] + [add(a, x) for x in bl],
+                 [add(x, b) for x in ar] + [add(a, x) for x in br])
+
+star = brace([zero], [zero])
+up = brace([zero], [star])
+
+@cache
+def ups(k):
+    if k == 0:
+        return zero
+    return add(up, ups(k - 1))
+
+def value(word):
+    if 'x' not in word or 'o' not in word:
+        return zero
+    return value_ordered(min(word, word[::-1]))
+
+@cache
+def value_ordered(word):
+    return brace(options(word, 'x'), options(word, 'o'))
+
+def options(word, player, evaluate=value):
+    for i, color in enumerate(word):
+        if color != player:
+            continue
+        if i > 0 and word[i - 1] != player:
+            yield add(evaluate(word[:i - 1] + player),
+                      evaluate(word[i + 1:]))
+        if i + 1 < len(word) and word[i + 1] != player:
+            yield add(evaluate(word[:i]), evaluate(player + word[i + 2:]))
+
+
+def types(pattern):
+    return product(range(len(pattern)), 'xo', 'xo')
+
+def word(pattern, n, phase, left, right):
+    return left + ''.join(pattern[(phase+j) % len(pattern)]
+                          for j in range(n-2)) + right
+
+def require(test, *where):
+    if not test:
+        raise AssertionError(where)
+
+Q = 'xxo'
+
+def periodic(s, length):
+    return ''.join(Q[(s+j) % 3] for j in range(length))
+
+def end_types(n):
+    for s,a,b in types(Q):
+        yield word(Q,n,s,a,b)
+    # A retained right cap is represented by reflection.
+    for s,a,b in product((0,2),('xx','oo'),'xo'):
+        yield a+periodic(s,n-3)+b
+    if n % 3 == 1:
+        for a,b in product(('xx','oo'), repeat=2):
+            yield a+Q*((n-4)//3)+b
+
+def check_decorated():
+    shifts = witnesses = bases = 0
+    for n in range(34,74):
+        for w, v in zip(end_types(n), end_types(n-6)):
+            a = value(w)
+            require(eq(a,add(value(v),up)), 'shift', n, w)
+            shifts += 1
+            if 62 <= n <= 67:
+                require(any(le(a,add(l,ups(2)))
+                            for l in options(w,'x')), 'Left', n, w)
+                require(any(le(add(r,up),add(a,star))
+                            for r in options(w,'o')), 'Right', n, w)
+                witnesses += 2
+    targets = {
+        ('xx','xx'): lambda t: (t+1)//2,
+        ('xx','oo'): lambda t: t//2,
+        ('oo','xx'): lambda t: (t+1)//2,
+        ('oo','oo'): lambda t: t//2 if t>=4 else 0,
+    }
+    for (a,b), f in targets.items():
+        for t in range(24):
+            require(eq(value(a+Q*t+b),ups(f(t))), 'base', a,b,t)
+            bases += 1
+    for t in (10,12,14):
+        a = add(value('x'+Q*t+'xox'),up)
+        b = value('x'+Q*(t+2)+'xox')
+        require(le(a,b) and not le(b,a), 'cutoff failure', t)
+    print(shifts, 'shifts,', witnesses, 'witnesses,', bases, 'bases')
+
+@cache
+def negative(a):
+    L,R = nodes[a]
+    return brace([negative(x) for x in R], [negative(x) for x in L])
+
+def left_wins(a, turn):
+    if turn == 0:
+        return not le(a,zero)
+    return le(zero,a)
+
+def cutoff_test(L,R,A,K,stock,wild,desired):
+    @cache
+    def play(F, used, turn):
+        if wild and len(used)==stock:
+            return False
+        after = 1-turn
+        results = []
+        for q in (L,R)[turn]:
+            payoff = add(q,F)
+            for follower in used:
+                payoff = add(payoff,add(K,follower))
+            results.append(left_wins(payoff,after) == (desired==0))
+        for f in nodes[F][turn]:
+            results.append(play(f,used,after))
+        for i,h in enumerate(used):
+            for h2 in nodes[h][turn]:
+                touched = used[:i]+(h2,)+used[i+1:]
+                results.append(play(F,tuple(sorted(touched)),after))
+        if len(used)<stock:
+            for h in nodes[negative(K)][turn]:
+                touched = tuple(sorted(used+(h,)))
+                results.append(play(F,touched,after))
+        return any(results) if turn==desired else all(results)
+    return play(negative(A),(),1-desired)
+
+def check_stronger_test():
+    L = (add(ups(2),star),)
+    R = (star,up)
+    A = brace(L,R)
+    for r in R:
+        require(not le(add(r,up),add(A,star)), 'direct witness', r)
+    for stock in range(4):
+        for desired in (0,1):
+            require(cutoff_test(L,R,A,up,stock,stock==3,desired),
+                    'symbolic comparison', stock, desired)
+    print('symbolic comparisons and strict improvement checked')
+
+if __name__ == '__main__':
+    check_decorated()
+    check_stronger_test()
+\end{lstlisting}
+\end{document}
