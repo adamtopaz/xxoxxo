@@ -10,13 +10,15 @@ import Book.Endpoints
 import Book.Lifting
 import Book.Induction
 import Book.Verification
+import Book.Comparison
+import Book.Windows
 
 open Verso.Genre Manual
 open Book
 
-#doc (Manual) "The xxoxxo conjecture" =>
+#doc (Manual) "Clobber and affine periodicity" =>
 %%%
-shortTitle := "The xxoxxo conjecture"
+shortTitle := "Clobber and affine periodicity"
 %%%
 
 Place two black stones and a white stone on a path. Repeat the pattern as many times as you like,
@@ -44,6 +46,11 @@ rows, and the cut may expose either color at either end. Allow all those endpoin
 larger family satisfies a simpler law. Once a row has at least $`28` cells, adding six
 cells in phase adds exactly $`u`. Establishing this law is the substance of the proof.
 
+The first five chapters follow the original proof from the rules of play to the checked
+Lean theorem. The {ref "affine-comparison"}[finite comparison theorem] explains which parts
+survive when a board has a different background, when the players join its ends to make
+a cycle, or when only one side of an inequality can be certified.
+
 {include 1 Book.Play}
 
 {include 1 Book.Endpoints}
@@ -53,3 +60,7 @@ cells in phase adds exactly $`u`. Establishing this law is the substance of the 
 {include 1 Book.Induction}
 
 {include 1 Book.Verification}
+
+{include 1 Book.Comparison}
+
+{include 1 Book.Windows}
