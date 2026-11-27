@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
-import Xxoxxo.Robust.Clipping
+import Xxoxxo.Robust.Original
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -82,3 +82,20 @@ the exit inequalities and initial comparisons at the $`72` references, and
 the whole-block values through eleven blocks. A step of two `xxo` blocks is
 six cells, exactly the shift just proved. The whole row therefore gains one
 up at each such step, which gives $`\lceil t/2\rceil u` for all $`t`.
+
+# Replaying this particular proof
+
+{name}`Xxoxxo.Robust.original_reference_translation` quantifies over every stock
+size at a reference. The certificate supplies a short form for the negative
+anchor. Follower tests can be shared across references. When one tested pair is
+below another, monotonicity lets the checker reuse its strict positive lower
+bound. Every such comparison is itself checked in Lean.
+{name}`Xxoxxo.Robust.exact_of_translated_references` carries the result out of
+the reference window. The resulting endpoint theorem and the whole-row theorem
+can be used independently of the original proof.
+
+{docstring Xxoxxo.Robust.endpoint_periodicity_four_touch}
+
+{docstring Xxoxxo.Robust.xxoxxo_conjecture_four_touch}
+
+[Application and induction](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/Original.lean) · [Finite comparison checker](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/OriginalReflection.lean)

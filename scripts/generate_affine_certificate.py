@@ -30,10 +30,10 @@ def endpoints(pattern, lengths):
 
 
 class Batch:
-    def __init__(self, name):
+    def __init__(self, name, *, offset=None, games=None):
         self.name = name
-        self.offset = BATCHES[name] * ID_SPAN
-        self.games = Games()
+        self.offset = BATCHES[name] * ID_SPAN if offset is None else offset
+        self.games = Games() if games is None else games
         self.proof = Certificate(self.games)
         self.instances = []
         self.proposals = {}

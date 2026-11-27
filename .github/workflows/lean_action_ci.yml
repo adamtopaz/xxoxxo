@@ -31,7 +31,8 @@ jobs:
         run: |
           python3 scripts/generate_certificate.py
           python3 scripts/generate_affine_certificate.py
-          paths=(Xxoxxo/Certificate Xxoxxo/Affine/Data Xxoxxo/Decorated/Data Xxoxxo/Decorated/AnchorData)
+          python3 scripts/generate_robust_certificate.py Original
+          paths=(Xxoxxo/Robust/Data/Original Xxoxxo/Certificate Xxoxxo/Affine/Data Xxoxxo/Decorated/Data Xxoxxo/Decorated/AnchorData)
           git diff --exit-code -- "${paths[@]}"
           untracked=$(git ls-files --others --exclude-standard -- "${paths[@]}")
           if [[ -n "$untracked" ]]; then

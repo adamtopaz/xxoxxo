@@ -34,7 +34,10 @@ run_cmd do
     ``Decorated.Marked.layout_options_shift, ``Robust.translated_up_eq_of_positive_exits,
     ``Robust.value_eq_add_restrict, ``Robust.value_congr, ``Robust.nsmul_up_add_star_presentation,
     ``Robust.lowerSet_invertible_iff, ``Robust.tendsto_toProfile_iff,
-    ``Robust.no_continuous_add_of_strict_limit]
+    ``Robust.no_continuous_add_of_strict_limit, ``Robust.original_reference_translation,
+    ``Robust.endpoint_periodicity_four_touch, ``Robust.xxoxxo_conjecture_four_touch,
+    ``Robust.residual_bounds, ``Robust.dicot_nimber_stock_pos, ``Robust.StabilityData.stability,
+    ``oneWhite_end, ``Robust.Reward.hom_le_hom_iff, ``Robust.Reward.xxoxxo_rewarded]
   for decl in theorems do
     let axioms ← collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax

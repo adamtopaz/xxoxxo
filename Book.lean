@@ -18,6 +18,7 @@ import Book.Decorations
 import Book.Guide
 import Book.Robustness
 import Book.FourTouches
+import Book.Rewards
 
 open Verso.Genre Manual
 open Book
@@ -89,5 +90,7 @@ that implement its argument.
 {include 1 Book.Strategies}
 
 {include 1 Book.Decorations}
+
+{include 1 Book.Rewards}
 
 {include 1 Book.Guide}

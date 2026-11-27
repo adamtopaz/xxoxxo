@@ -11,6 +11,8 @@ for exact values and one-sided bounds in partizan games.
 The library also treats cycles, arbitrary periodic interiors, fixed decorations, and
 independently varying lengths. Its comparison theorem allows several game-valued increments.
 A second theorem certifies finite strategies when an immediate domination witness is unavailable.
+The four-touch proof derives the conjecture from boards of at most 67 cells. Graph Clobber
+connects these word calculations to occupied graphs and to rules with game-valued rewards.
 
 ## Using the library
 
@@ -20,6 +22,8 @@ open Xxoxxo
 
 #check xxoxxo_conjecture                    -- The original repeated-block proof
 #check Affine.xxoxxo_conjecture_via_affine   -- The same statement from the general theorem
+#check Robust.xxoxxo_conjecture_four_touch   -- The independent 67-cell proof
+#check Robust.Reward.xxoxxo_rewarded         -- Pay a chosen bonus on each capture
 #check Affine.xxo_cycle_value                -- Closing the path gives one exceptional cycle
 #check Affine.xxxo_whole_lower               -- An explicit one-sided bound
 #check Decorated.capped_repeat_value         -- Four formulas for two monochromatic caps
@@ -32,6 +36,7 @@ open Xxoxxo
 | [Conjecture](Xxoxxo/Conjecture.lean) | The original endpoint theorem and repeated-block conjecture |
 | [Affine](Xxoxxo/Affine.lean) | Comparison, local splitting, the Guy–Smith criterion, path and cycle applications, and even runs |
 | [Decorated](Xxoxxo/Decorated.lean) | Bounded strategy comparison, coordinate windows, and decorated paths |
+| [Robust](Xxoxxo/Robust.lean) | Graph games, positive exits, outcome profiles, order bounds and rewarded captures |
 
 The organizing manuscript is [*Robust Clobber and limits of partizan games*](robust_clobber.tex).
 Its foundations are [the original conjecture](xxoxxo_proof.tex),
@@ -56,11 +61,12 @@ Open `http://localhost:8000/` for the book. The audit checks transitive axiom de
 against `propext`, `Classical.choice`, and `Quot.sound`. The site check resolves local links,
 checks anchors and assets, and parses every formula with the same KaTeX bundle used by the book.
 
-The finite certificates are checked in. To regenerate them, run:
+Regenerate the checked-in finite certificates from the repository root.
 
 ```sh
 python3 scripts/generate_certificate.py
 python3 scripts/generate_affine_certificate.py
+python3 scripts/generate_robust_certificate.py Original
 ```
 
 The generators need Python 3.10 or later and its standard library. Lean checks the resulting

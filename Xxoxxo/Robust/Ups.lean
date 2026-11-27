@@ -25,7 +25,7 @@ namespace Xxoxxo.Robust
 open Affine
 
 /-- The single-option cut with a Left move to zero. -/
-def upCutTo (r : Game.{0}) : Cut := ⟨[0], [r]⟩
+@[expose] def upCutTo (r : Game.{0}) : Cut := ⟨[0], [r]⟩
 
 private theorem cutTo_mono {r r' : Game.{0}} (h : r ≤ r') :
     (upCutTo r).value ≤ (upCutTo r').value := by

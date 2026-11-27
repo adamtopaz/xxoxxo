@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
-import Xxoxxo.Robust.GraphSum
+import Xxoxxo.Robust.GraphPath
+import Xxoxxo.Robust.Original
 import Xxoxxo.Robust.GraphEquiv
 import Xxoxxo.Robust.Clipping
 
@@ -47,7 +48,9 @@ If the occupied vertices split into two parts with no edge between them, every
 capture occurs entirely in one part. The same separation holds afterward.
 Inducting on occupation identifies the two lists of options with the options
 of a disjunctive sum. This justifies adding the values of components, even
-when both components sit inside the same host graph.
+when both components sit inside the same host graph. Applying it to the two sides
+of a vacancy proves {name}`Xxoxxo.Robust.value_path`, which identifies the graph
+and word evaluators on every occupied path.
 
 {docstring Xxoxxo.Robust.value_eq_add_restrict}
 
@@ -72,7 +75,8 @@ For a concrete scale, the `xxo` model has $`d=6`, $`D=u`, $`M=4` and $`c=1`.
 The surgery bound is $`13u`. The graph comparison allows $`30u` per unit of
 charge, and a radius-five ball on a path has at most eleven vertices. These
 constants give $`330ku` in either direction for $`k` color changes, regardless
-of the length of the path.
+of the length of the path. {name}`Xxoxxo.Robust.residual_bounds` gives the clean
+path estimate for every phase and both endpoint colors.
 
 # What an exact comparison needs
 
