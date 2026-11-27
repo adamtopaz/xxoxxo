@@ -54,6 +54,7 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -63,5 +64,14 @@ jobs:
       group: github-pages
       cancel-in-progress: false
     steps:
+      # Check under the Pages concurrency lock because builds can finish out of order.
+      - name: Read the current main revision
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/deploy-pages@v5
+        if: steps.main.outputs.sha == github.sha
         id: deployment
