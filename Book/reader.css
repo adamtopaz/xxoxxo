@@ -78,3 +78,12 @@ main table.tabular { width: 100%; border-collapse: collapse; font-size: 0.96rem;
   .cut-row { grid-template-columns: 5rem 1fr; }
   .cut-label, .cut-left, .cut-right { font-size: 0.81rem; }
 }
+
+.capped-panel { margin-top: 0.75rem; }
+.capped-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  padding: 0.36rem 0; border-bottom: 1px solid #d6ded8; }
+.capped-row:last-child { border: 0; }
+.capped-row code { color: #415950; overflow-wrap: anywhere; }
+.capped-row b { padding: 0.06rem 0.2rem; margin-inline: 0.1rem; color: #183d32;
+  background: #d6e6d8; border-radius: 0.16rem; }
+.capped-row span { font-family: var(--verso-text-font-family); font-size: 1.25rem; }

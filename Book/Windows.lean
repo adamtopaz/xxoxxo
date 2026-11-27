@@ -7,6 +7,7 @@ import VersoManual
 import Xxoxxo.Affine.Splitting
 import Xxoxxo.Affine.PathTest
 import Xxoxxo.Affine.Original
+import Xxoxxo.Affine.Octal
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -43,7 +44,9 @@ on actual moves.
 
 For a finite octal game the two slots are heaps, $`c` is the largest permitted removal,
 and $`D=0`. Adding impartial games corresponds to nim-sum of their Grundy values.
-This gives the classical finite-window test. [Siegel, Theorem 2.4](https://library.slmath.org/books/Book70/files/1006.pdf)
+The theorem {name}`Xxoxxo.Affine.Octal.guy_smith_of_classical_window` states the classical
+test for a literal octal code. {name}`Xxoxxo.Affine.Octal.guy_smith` sharpens its window by
+one heap size using the counting inequality above. [Siegel, Theorem 2.4](https://library.slmath.org/books/Book70/files/1006.pdf)
 
 # Keep the endpoints when shortening a path
 

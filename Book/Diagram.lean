@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
-import Xxoxxo.Board.Words
+import Xxoxxo.Decorated.CappedWords
 
 /-!
 # The first few boards
@@ -84,5 +84,36 @@ block_extension Block.resizedCapture where
 /-- Visualize both legal extensions of the same cut on a 62-cell board. -/
 @[directive] meta def resizedCapture : DirectiveExpanderOf Unit
   | (), _ => ``(Verso.Doc.Block.other Block.resizedCapture #[])
+
+open Xxoxxo Xxoxxo.Decorated in
+private def cappedExample (t : Nat) : Html := Id.run do
+  let id := s!"capped-blocks-{t}"
+  let checked := if t == 2 then #[("checked", "checked")] else #[]
+  let rows := [(.x, .x), (.x, .o), (.o, .x), (.o, .o)].map fun (a, b) =>
+    let stone : Stone → Char := fun | .x => 'x' | .o => 'o'
+    let w := String.ofList ((repeatXXO t).map stone)
+    let left := String.ofList [stone a, stone a]
+    let right := String.ofList [stone b, stone b]
+    let n := cappedCoefficient t a b
+    let val := if n == 0 then "0" else if n == 1 then "↑" else s!"{n}↑"
+    html%{<div class="capped-row">
+      <code><b>{left}</b>{w}<b>{right}</b></code><span>{val}</span></div>}
+  return html%{
+    <input type="radio" name="capped-blocks" id={id} {...checked} />
+    <label for={id}>{toString t}</label>
+    <div class="board-panel capped-panel">{.seq rows.toArray}</div>}
+
+block_extension Block.cappedBoards where
+  traverse _ _ _ := pure none
+  toTeX := none
+  toHtml := some <| fun _ _ _ _ _ => pure <| html%{
+    <fieldset class="board-figure">
+      <legend>{"Blocks between two caps"}</legend>
+      <div class="board-controls">{(List.range 7).toArray.map cappedExample}</div>
+    </fieldset>}
+
+/-- Explore the four values from the coefficient table in the Lean theorem. -/
+@[directive] meta def cappedBoards : DirectiveExpanderOf Unit
+  | (), _ => ``(Verso.Doc.Block.other Block.cappedBoards #[])
 
 end Book

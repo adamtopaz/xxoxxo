@@ -12,6 +12,9 @@ import Book.Induction
 import Book.Verification
 import Book.Comparison
 import Book.Windows
+import Book.Consequences
+import Book.Strategies
+import Book.Decorations
 
 open Verso.Genre Manual
 open Book
@@ -64,3 +67,9 @@ a cycle, or when only one side of an inequality can be certified.
 {include 1 Book.Comparison}
 
 {include 1 Book.Windows}
+
+{include 1 Book.Consequences}
+
+{include 1 Book.Strategies}
+
+{include 1 Book.Decorations}

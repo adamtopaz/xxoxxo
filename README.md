@@ -1,44 +1,72 @@
-# The xxoxxo conjecture
+# Clobber and affine periodicity
 
-**[Read the illustrated proof →](https://adamtopaz.github.io/xxoxxo/)**
+**[Read the illustrated proof and Lean companion](https://adamtopaz.github.io/xxoxxo/)**
 
-Put `t` copies of `xxo` next to one another on a path and play linear Clobber. One block is worth ↑, two blocks are still worth ↑, and three are worth 2↑. For every natural number `t`, the game value is ⌈t/2⌉ · ↑. This is Conjecture 3.3 of Albert, Grossman, Nowakowski and Wolfe in [*An Introduction to Clobber*](https://math.colgate.edu/~integers/a1int2003/a1int2003.pdf).
+Start with a row of `t` copies of `xxo`. In normal-play Clobber its value is
+⌈t/2⌉ copies of ↑. This is Conjecture 3.3 of Albert, Grossman, Nowakowski and Wolfe.
+The book follows a capture through the proof of the conjecture, then develops finite tests
+for exact values and one-sided bounds in partizan games.
+[*An Introduction to Clobber*](https://sites.ualberta.ca/~hayward/papers/AGNW.pdf)
 
-The Lean proof establishes a stronger period for all twelve choices of interior phase and endpoint colors. Extending a board of length at least 28 by six cells in the same phase adds one ↑. A finite certificate supplies the initial values and move comparisons. Strong induction proves the period at every subsequent length.
+The library also treats cycles, arbitrary periodic interiors, fixed decorations, and
+independently varying lengths. Its comparison theorem allows several game-valued increments.
+A second theorem certifies finite strategies when an immediate domination witness is unavailable.
 
-## The Lean theorems
+## Using the library
 
 ```lean
 import Xxoxxo
 open Xxoxxo
 
-#check xxoxxo_conjecture
--- (t : ℕ) → value (repeatXXO t) = ((t + 1) / 2) • up
-
-#check endpoint_periodicity
--- (n : ℕ) → (ends : Ends) → 28 ≤ n →
---   value (family (n + 6) ends) = value (family n ends) + up
+#check xxoxxo_conjecture                    -- The original repeated-block proof
+#check Affine.xxoxxo_conjecture_via_affine   -- The same statement from the general theorem
+#check Affine.xxo_cycle_value                -- Closing the path gives one exceptional cycle
+#check Affine.xxxo_whole_lower               -- An explicit one-sided bound
+#check Decorated.capped_repeat_value         -- Four formulas for two monochromatic caps
+#check Decorated.stock_translation_identity -- A bounded strategy beyond direct domination
 ```
 
-The [board model](Xxoxxo/Board/Words.lean) represents a word as a list of stones. Its [value](Xxoxxo/Board.lean) lies in the ordered group `Game` from [CombinatorialGames](https://github.com/vihdzp/combinatorial-games). The [induction](Xxoxxo/Periodicity.lean) takes its finite hypotheses explicitly. The [final theorems](Xxoxxo/Conjecture.lean) discharge them with the [checked certificate](Xxoxxo/Certificate.lean). The [source manuscript](xxoxxo_proof.tex) includes the original mathematical argument and Python checker.
+| Entry point | Contents |
+| --- | --- |
+| [Game](Xxoxxo/Game.lean) and [Board](Xxoxxo/Board.lean) | Finite game presentations, legal Clobber captures, and their values |
+| [Conjecture](Xxoxxo/Conjecture.lean) | The original endpoint theorem and repeated-block conjecture |
+| [Affine](Xxoxxo/Affine.lean) | Comparison, local splitting, the Guy–Smith criterion, path and cycle applications, and even runs |
+| [Decorated](Xxoxxo/Decorated.lean) | Bounded strategy comparison, coordinate windows, and decorated paths |
+
+The manuscripts are [the original conjecture](xxoxxo_proof.tex),
+[affine periodicity](affine_periodicity.tex), and [decorated periodicity](decorated_periodicity.tex).
+The Verso chapters pair the mathematical argument with declarations from the compiled library.
 
 ## Reproduce the proof and book
 
-With [Elan](https://github.com/leanprover/elan) installed, run the following commands from the repository root. The toolchain and dependency revisions are pinned.
+Install [Elan](https://github.com/leanprover/elan) and run these commands from a checkout.
+The toolchain and dependency revisions are pinned.
 
 ```sh
 lake exe cache get
-lake build Xxoxxo
+lake build Xxoxxo Book
 lake env lean scripts/Audit.lean
-lake build Book
 lake run versoMain Render.lean --output _out
+python3 scripts/check_book.py _out/html-multi
 python3 -m http.server --directory _out/html-multi 8000
 ```
 
-Open `http://localhost:8000/` to read the book. The audit checks the transitive axioms of both public theorems against `propext`, `Classical.choice`, and `Quot.sound`.
+Open `http://localhost:8000/` for the book. The audit checks transitive axiom dependencies
+against `propext`, `Classical.choice`, and `Quot.sound`. The site check resolves local links,
+checks anchors and assets, and parses every formula with the same KaTeX bundle used by the book.
 
-The checked-in certificate can be regenerated with `python3 scripts/generate_certificate.py` (Python 3.10 or later, standard library). The generator proposes game nodes, comparisons, sums and board evaluations. Lean constructs and checks proofs for these proposals against the legal moves of the actual words. CI regenerates the data, builds the theorems, checks the axioms and publishes the Verso book.
+The finite certificates are checked in. To regenerate them, run:
+
+```sh
+python3 scripts/generate_certificate.py
+python3 scripts/generate_affine_certificate.py
+```
+
+The generators need Python 3.10 or later and its standard library. Lean checks the resulting
+comparisons, sums, actual board moves and proposed follower values. The successful finite
+strategies in the stock example are evaluated directly in Lean. GitHub Actions reproduces the
+certificates, builds the proof, audits its axioms, and publishes the checked book to GitHub Pages.
 
 ## License
 
-The Lean code, certificate tools and data, and Verso book are released under the [Apache License 2.0](LICENSE).
+The code, certificate tools and data, and Verso book use the [Apache License 2.0](LICENSE).

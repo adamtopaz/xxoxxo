@@ -27,9 +27,17 @@ jobs:
             jq -r '.[] | select(startswith("Mathlib."))' |
             xargs lake exe cache get
       - name: Reproduce the certificate
+        shell: bash
         run: |
           python3 scripts/generate_certificate.py
-          git diff --exit-code -- Xxoxxo/Certificate
+          python3 scripts/generate_affine_certificate.py
+          paths=(Xxoxxo/Certificate Xxoxxo/Affine/Data Xxoxxo/Decorated/Data Xxoxxo/Decorated/AnchorData)
+          git diff --exit-code -- "${paths[@]}"
+          untracked=$(git ls-files --others --exclude-standard -- "${paths[@]}")
+          if [[ -n "$untracked" ]]; then
+            printf '%s\n' "$untracked"
+            exit 1
+          fi
       - name: Check the proof and its axioms
         run: |
           lake build Xxoxxo

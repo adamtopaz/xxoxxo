@@ -6,9 +6,13 @@ Authors: The xxoxxo contributors
 module
 
 public import Xxoxxo.Conjecture
+public import Xxoxxo.Affine
+public import Xxoxxo.Decorated
 
-/-! # The xxoxxo conjecture in linear Clobber
+/-!
+# Finite certificates for partizan games and periodic Clobber
 
-The main results are `Xxoxxo.xxoxxo_conjecture` for repeated blocks and
-`Xxoxxo.endpoint_periodicity` for words with freely prescribed endpoints.
+The original endpoint and repeated-block theorems are in `Xxoxxo`. The namespace
+`Xxoxxo.Affine` contains cut comparison, splitting and window criteria. Bounded strategy
+comparisons and Clobber with fixed decorations are in `Xxoxxo.Decorated`.
 -/

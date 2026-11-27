@@ -6,13 +6,33 @@ Authors: The xxoxxo contributors
 module
 
 import Xxoxxo
+import Lean.Util.CollectAxioms
 
-/-! # Axiom audit for the main results -/
+/-! # Audit the transitive dependencies of the published results -/
 
-/-- info: 'Xxoxxo.endpoint_periodicity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Xxoxxo.endpoint_periodicity
+open Lean Xxoxxo
 
-/-- info: 'Xxoxxo.xxoxxo_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Xxoxxo.xxoxxo_conjecture
+run_cmd do
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let theorems := #[
+    ``xxoxxo_conjecture, ``endpoint_periodicity, ``Affine.xxoxxo_conjecture_via_affine,
+    ``Affine.lower, ``Affine.upper, ``Affine.exact_value, ``Affine.split_coordinate_options_shift,
+    ``Affine.Octal.guy_smith_of_classical_window, ``Affine.path_period_of_checks,
+    ``Affine.path_lower_of_checks, ``Affine.path_upper_of_checks,
+    ``Affine.xxoo_endpoint_periodicity, ``Affine.xxoo_left_value, ``Affine.xxoo_right_value,
+    ``Affine.xxoo_both_value, ``Affine.xxxxoo_endpoint_periodicity, ``Affine.xxxxoo_left_value,
+    ``Affine.xxxo_endpoint_lower, ``Affine.xxxo_whole_lower, ``Affine.xxo_cycle_value,
+    ``value_le_zero_of_even_white_runs, ``zero_le_value_of_even_black_runs,
+    ``value_eq_zero_of_even_runs, ``value_evenRunWord,
+    ``Decorated.StockGame.comparison_of_finite_tests, ``Decorated.StockGame.passes_of_direct_witness,
+    ``Decorated.comparison_of_references, ``Decorated.stock_no_direct_right_witness,
+    ``Decorated.stock_translation_identity, ``Decorated.jValue_add_up_lt_succ,
+    ``Decorated.CoordinateWindow.compress, ``Decorated.exists_fixed_edges_repeat,
+    ``Decorated.fixed_edges_card, ``Decorated.fixedWidthWindow, ``Decorated.capped_family_periodicity,
+    ``Decorated.capped_repeat_value, ``Decorated.cap_cutoff_failure]
+  for decl in theorems do
+    let axioms ← collectAxioms decl
+    let unexpected := axioms.filter fun ax => !allowed.contains ax
+    unless unexpected.isEmpty do
+      throwError "{decl} depends on unexpected axioms {unexpected}"
+    logInfo m!"{decl}: {axioms}"
