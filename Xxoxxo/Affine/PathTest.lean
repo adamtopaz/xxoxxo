@@ -6,7 +6,7 @@ Authors: The xxoxxo contributors
 module
 
 public import Xxoxxo.Affine.Path
-public import Xxoxxo.Affine.Window
+public import Xxoxxo.Affine.WordSystem
 import Mathlib.Data.Fintype.Prod
 
 /-! # The affine comparison tests for path Clobber -/
@@ -33,88 +33,17 @@ private local instance : Finite (PathEnds background) :=
 
 
 /-- The presentation obtained by assigning values to the two fragments of each move. -/
-def pathMoveCut (assign : Word → Game.{0}) (w : Word) : Cut :=
-  ⟨optionValues assign w .x, optionValues assign w .o⟩
+abbrev pathMoveCut := WordFamily.moveCut
 
-/-- The endpoint family is a length-indexed move system closed under capture. -/
-private abbrev PathPosition (background : Word) := ℕ × PathEnds background
-
-private def positionWord (x : PathPosition background) : Word :=
-  pathFamily background x.1 x.2
-
-private def playerStone : Player → Stone
-  | .left => .x
-  | .right => .o
-
-private def fragmentTypes (x : PathPosition background) (p : Stone)
-    (pair : {f // f ∈ fragments (positionWord x) p}) :
-    {ab : PathEnds background × PathEnds background //
-      pair.val.1 = pathFamily background pair.val.1.length ab.1 ∧
-      pair.val.2 = pathFamily background pair.val.2.length ab.2} :=
-  Classical.choice <| by
-    obtain ⟨a, b, ha, hb⟩ := pathFamily_fragments pair.property
-    exact ⟨⟨(a, b), ha, hb⟩⟩
-
-private def pathMove (x : PathPosition background) (p : Stone)
-    (pair : {f // f ∈ fragments (positionWord x) p}) : Move (PathPosition background) :=
-  let types := (fragmentTypes x p pair).val
-  ⟨[(pair.val.1.length, types.1), (pair.val.2.length, types.2)], 0⟩
-
-private def pathSystem (background : Word) : MoveSystem (PathPosition background) where
-  smaller y x := y.1 < x.1
-  wellFounded := (measure (fun x : PathPosition background => x.1)).wf
-  moves p x := (fragments (positionWord x) (playerStone p)).attach.map (pathMove x (playerStone p))
-  move_smaller p x m hm y hy := by
-    obtain ⟨pair, _, rfl⟩ := List.mem_map.mp hm
-    obtain ⟨hl, hr⟩ := fragment_lengths_lt pair.property
-    simp only [positionWord, pathFamily_length] at hl hr
-    simp only [pathMove, List.mem_cons, List.not_mem_nil, or_false] at hy
-    rcases hy with rfl | rfl
-    · exact hl
-    · exact hr
-
-private theorem pathMove_eval (x : PathPosition background) (p : Stone)
-    (pair : {f // f ∈ fragments (positionWord x) p}) (assign : Word → Game.{0}) :
-    (pathMove x p pair).eval (assign ∘ positionWord) = assign pair.val.1 + assign pair.val.2 := by
-  obtain ⟨ha, hb⟩ := (fragmentTypes x p pair).property
-  simp [Move.eval, pathMove, positionWord, ← ha, ← hb]
-
-private theorem pathSystem_options (x : PathPosition background) (p : Player)
-    (assign : Word → Game.{0}) :
-    ((pathSystem background).cut (assign ∘ positionWord) x).options p =
-      optionValues assign (positionWord x) (playerStone p) := by
-  rw [MoveSystem.cut_options]
-  change ((fragments (positionWord x) (playerStone p)).attach.map
-    (pathMove x (playerStone p))).map _ = _
-  rw [List.map_map]
-  calc
-    _ = (fragments (positionWord x) (playerStone p)).attach.map
-        (fun pair => assign pair.val.1 + assign pair.val.2) := by
-      apply List.map_congr_left
-      intro pair _
-      exact pathMove_eval x (playerStone p) pair assign
-    _ = _ := List.attach_map_val (f := fun pair : Word × Word => assign pair.1 + assign pair.2)
-
-private theorem pathSystem_cut (x : PathPosition background) (assign : Word → Game.{0}) :
-    (pathSystem background).cut (assign ∘ positionWord) x =
-      pathMoveCut assign (positionWord x) := by
-  have hL := pathSystem_options x .left assign
-  have hR := pathSystem_options x .right assign
-  change Cut.left _ = _ at hL
-  change Cut.right _ = _ at hR
-  cases hcut : (pathSystem background).cut (assign ∘ positionWord) x with
-  | mk l r =>
-    rw [hcut] at hL hR
-    exact congrArg₂ Cut.mk hL hR
-
-private theorem pathSystem_actual (x : PathPosition background) :
-    (value ∘ positionWord) x = ((pathSystem background).cut (value ∘ positionWord) x).value := by
-  rw [pathSystem_cut]
-  exact value_eq_gameFromOptions _
+private def endpointFamily (background : Word) : WordFamily (PathEnds background) where
+  word x := pathFamily background x.1 x.2
+  length_word x := pathFamily_length background x.1 x.2
+  closed x _ _ hp := pathFamily_fragments (n := x.1) (ends := x.2) hp
 
 private def pathWindow (background : Word) {T d : ℕ} (D : Game.{0}) (hT : 2 ≤ T)
     (hd : 0 < d) (hPeriod : background.length ∣ d) :
-    Window (pathSystem background) (pathProposal T d D ∘ positionWord) where
+    Window (endpointFamily background).system
+      (pathProposal T d D ∘ (endpointFamily background).word) where
   threshold := 2 * T + d
   period := d
   period_pos := hd
@@ -122,9 +51,9 @@ private def pathWindow (background : Word) {T d : ℕ} (D : Game.{0}) (hT : 2 �
   label_shift n ends hn := pathProposal_step hT hd (by omega) ends D
   option_shift n ends hn := by
     intro p g
-    rw [Cut.options_translate, pathSystem_options, pathSystem_options, List.mem_map]
+    rw [Cut.options_translate, WordFamily.system_options, WordFamily.system_options, List.mem_map]
     exact (pathOptions_family_shift hT hPeriod hn _ D
-      (fun _ e hm => pathProposal_step hT hd hm e D) ends (playerStone p) g).trans <| by
+      (fun _ e hm => pathProposal_step hT hd hm e D) ends (WordFamily.playerStone p) g).trans <| by
       simp only [eq_comm (a := g)]
       rfl
 
@@ -157,7 +86,7 @@ theorem path_lower_of_checks {T d k : ℕ} {D : Game.{0}} (hT : 2 ≤ T) (hd : 0
     (n : ℕ) (ends : PathEnds background) :
     pathProposal T d D (pathFamily background n ends) ≤ value (pathFamily background n ends) := by
   let W := pathWindow background D hT hd hPeriod
-  refine W.lower pathSystem_actual K k hk hK ?_ ?_ ?_ (n, ends)
+  refine W.lower ((endpointFamily background).system_actual) K k hk hK ?_ ?_ ?_ (n, ends)
   · intro m e hm
     change m < 2 * T + d at hm
     change pathProposal T d D (pathFamily background m e) ≤ value (pathFamily background m e)
@@ -165,10 +94,10 @@ theorem path_lower_of_checks {T d k : ℕ} {D : Game.{0}} (hT : 2 ≤ T) (hd : 0
     · rw [pathProposal_short (by simpa using hshort)]
     · exact hsmall m e (by omega) hm
   · intro m e hlo hhi
-    rw [pathSystem_cut]
+    rw [WordFamily.system_cut]
     exact (href m e hlo hhi).1
   · intro m e hlo hhi
-    rw [pathSystem_cut]
+    rw [WordFamily.system_cut]
     exact (href m e hlo hhi).2
 
 /-- The upper path test uses true-value bounds below the option threshold
@@ -184,7 +113,7 @@ theorem path_upper_of_checks {T d k : ℕ} {D : Game.{0}} (hT : 2 ≤ T) (hd : 0
     (n : ℕ) (ends : PathEnds background) :
     value (pathFamily background n ends) ≤ pathProposal T d D (pathFamily background n ends) := by
   let W := pathWindow background D hT hd hPeriod
-  refine W.upper pathSystem_actual K k hk hK ?_ ?_ ?_ (n, ends)
+  refine W.upper ((endpointFamily background).system_actual) K k hk hK ?_ ?_ ?_ (n, ends)
   · intro m e hm
     change m < 2 * T + d at hm
     change value (pathFamily background m e) ≤ pathProposal T d D (pathFamily background m e)
@@ -192,10 +121,10 @@ theorem path_upper_of_checks {T d k : ℕ} {D : Game.{0}} (hT : 2 ≤ T) (hd : 0
     · rw [pathProposal_short (by simpa using hshort)]
     · exact hsmall m e (by omega) hm
   · intro m e hlo hhi
-    rw [pathSystem_cut]
+    rw [WordFamily.system_cut]
     exact (href m e hlo hhi).1
   · intro m e hlo hhi
-    rw [pathSystem_cut]
+    rw [WordFamily.system_cut]
     exact (href m e hlo hhi).2
 
 /-- The exact path test extends verified finite shifts using both witnesses. -/
@@ -210,12 +139,13 @@ theorem path_exact_of_checks {T d k : ℕ} {D : Game.{0}} (hT : 2 ≤ T) (hd : 0
     pathProposal T d D (pathFamily background n ends) = value (pathFamily background n ends) := by
   let W := pathWindow background D hT hd hPeriod
   have hfinite := pathProposal_eq_of_finite_shifts hT hd hshift
-  refine W.exact_value pathSystem_actual (fun _ _ h => h) K k hk hK hfinite ?_ (n, ends)
+  refine W.exact_value (endpointFamily background).system_actual
+    (endpointFamily background).system_smaller K k hk hK hfinite ?_ (n, ends)
   intro m e hlo hhi
-  simp only [pathSystem_cut]
+  simp only [WordFamily.system_cut]
   change (pathMoveCut (pathProposal T d D) (pathFamily background m e)).LowerWitness K ∧
     (pathMoveCut (pathProposal T d D) (pathFamily background m e)).UpperWitness K
-  unfold pathMoveCut
+  unfold pathMoveCut WordFamily.moveCut
   rw [pathOptionValues_eq_value e .x _ (fun i hi tau => hfinite i tau (hi.trans hhi)),
     pathOptionValues_eq_value e .o _ (fun i hi tau => hfinite i tau (hi.trans hhi))]
   exact hwitness m e hlo hhi

@@ -99,5 +99,19 @@ theorem bounded_comparison [Fintype I] (main : N) (B : I → ℕ+)
   rw [hs] at h'
   exact h'
 
+/-- The required finite games have a predetermined depth. Each move before settlement lowers
+the sum of the ranks of the slots, so the initial sum plus one allows every possible play. -/
+theorem comparison_of_finite_tests [Fintype I] (main : N) (B : I → ℕ+) (winner : Player)
+    (test : ∀ c : (i : I) → Fin ((B i : ℕ) + 1),
+      let stock := copies Finset.univ.toList (fun i ↦ (c i).val)
+      let wild := Finset.univ.filter (fun i ↦ (c i).val = (B i : ℕ))
+      let s := Slot.active main :: stock.map Slot.fresh
+      P.Passes (P.stockValue stock) wild winner ((s.map (P.arena.rank ∘ P.node)).sum + 1)
+        (-winner) s)
+    (m : I → ℕ) :
+    let S := P.stockValue (copies Finset.univ.toList m)
+    ComparisonFor winner (-P.arena.value main + S) ((P.cutOf P.terminal).translate S).value :=
+  P.bounded_comparison main B winner (fun c ↦ ⟨_, test c⟩) m
+
 end Xxoxxo.Decorated.StockGame
 end
