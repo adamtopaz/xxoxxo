@@ -89,15 +89,13 @@ private theorem exists_long_slot {r : ℕ} (len : Fin r → ℕ) (T : ℕ)
     _ = _ := by simp
   omega
 
-private theorem threshold_add_period {r T d c : ℕ} (hr : 0 < r) (hd : 0 < d) (hc : 0 < c) :
-    splittingThreshold r T d c + d = r * (T + d - 1) + c + 1 := by
+private theorem threshold_add_period {r T d c : ℕ} (hr : 0 < r) (hd : 0 < d) :
+    r * (T + d - 1) + c + 1 ≤ splittingThreshold r T d c + d := by
   have hr' : (r - 1) + 1 = r := by omega
   have hmul : (r - 1) * d + d = r * d := by
     rw [← Nat.add_one_mul, hr']
   have hsum : r * (T + d - 1) + r = r * T + r * d := by
     rw [← Nat.mul_succ, show (T + d - 1).succ = T + d by omega, Nat.mul_add]
-  have hle : r ≤ (r - 1) * d + c := by
-    simpa [hr'] using Nat.add_le_add (Nat.mul_le_mul_left (r - 1) hd) hc
   unfold splittingThreshold
   omega
 
@@ -106,10 +104,10 @@ private theorem threshold_add_period {r T d c : ℕ} (hr : 0 < r) (hd : 0 < d) (
 `moves` fixes the parent type and moving player. The deleted length and the exact identity
 of the other fragment slots are part of the resize hypotheses.
 -/
-theorem split_options_shift {TypeId : Type u} {r T d c : ℕ} (hd : 0 < d) (hc : 0 < c)
+theorem split_coordinate_options_shift {TypeId : Type u} {r T d c : ℕ} (hd : 0 < d)
     (moves : ℕ → List (SplitMove TypeId r)) (C : (ℕ × TypeId) → Game.{0}) (D : Game.{0})
     (shift : ∀ n τ, T ≤ n → C (n + d, τ) = C (n, τ) + D)
-    (deleted : ∀ n m, m ∈ moves n → ∃ q, 0 < q ∧ q ≤ c ∧ m.length + q = n)
+    (lost : ∀ n m, m ∈ moves n → ∃ q, q ≤ c ∧ m.length + q = n)
     (grow : ∀ n m, m ∈ moves n → ∀ i, T ≤ (m.fragments i).1 → m.grow i d ∈ moves (n + d))
     (shrink : ∀ n m, m ∈ moves (n + d) → ∀ i, T + d ≤ (m.fragments i).1 →
       ∃ m' ∈ moves n, m'.grow i d = m)
@@ -122,7 +120,7 @@ theorem split_options_shift {TypeId : Type u} {r T d c : ℕ} (hd : 0 < d) (hc :
       have : c + 1 ≤ n := by simpa [splittingThreshold] using hn
       omega
     have no_moves (a : ℕ) (ha : c < a) (m : SplitMove TypeId 0) (hm : m ∈ moves a) : False := by
-      obtain ⟨q, _, hqc, hq⟩ := deleted a m hm
+      obtain ⟨q, hqc, hq⟩ := lost a m hm
       have hz : m.length = 0 := by simp [SplitMove.length]
       omega
     constructor
@@ -136,8 +134,8 @@ theorem split_options_shift {TypeId : Type u} {r T d c : ℕ} (hd : 0 < d) (hc :
   constructor
   · intro hg
     obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hg
-    obtain ⟨q, _, hqc, hq⟩ := deleted (n + d) m hm
-    have hb := threshold_add_period (T := T) hr' hd hc
+    obtain ⟨q, hqc, hq⟩ := lost (n + d) m hm
+    have hb := threshold_add_period (T := T) (c := c) hr' hd
     have hlen : r * (T + d - 1) < m.length := by omega
     obtain ⟨i, hi⟩ := exists_long_slot (fun i ↦ (m.fragments i).1) (T + d) hlen
     obtain ⟨m', hm', rfl⟩ := shrink n m hm i hi
@@ -148,12 +146,27 @@ theorem split_options_shift {TypeId : Type u} {r T d c : ℕ} (hd : 0 < d) (hc :
     obtain ⟨i, hi⟩ : ∃ i, T ≤ (m.fragments i).1 := by
       by_cases hT : T = 0
       · exact ⟨⟨0, hr'⟩, by omega⟩
-      obtain ⟨q, _, hqc, hq⟩ := deleted n m hm
+      obtain ⟨q, hqc, hq⟩ := lost n m hm
       have he : r * (T - 1) + r = r * T := by
         rw [← Nat.mul_succ, show (T - 1).succ = T by omega]
       unfold splittingThreshold at hn
       exact exists_long_slot _ T (show r * (T - 1) < m.length by omega)
     exact List.mem_map.mpr ⟨m.grow i d, grow n m hm i hi, SplitMove.eval_grow C D shift m i hi⟩
+
+/-- The local splitting rule in a game that deletes at least one cell per move. -/
+theorem split_options_shift {TypeId : Type u} {r T d c : ℕ} (hd : 0 < d) (_hc : 0 < c)
+    (moves : ℕ → List (SplitMove TypeId r)) (C : (ℕ × TypeId) → Game.{0}) (D : Game.{0})
+    (shift : ∀ n τ, T ≤ n → C (n + d, τ) = C (n, τ) + D)
+    (deleted : ∀ n m, m ∈ moves n → ∃ q, 0 < q ∧ q ≤ c ∧ m.length + q = n)
+    (grow : ∀ n m, m ∈ moves n → ∀ i, T ≤ (m.fragments i).1 → m.grow i d ∈ moves (n + d))
+    (shrink : ∀ n m, m ∈ moves (n + d) → ∀ i, T + d ≤ (m.fragments i).1 →
+      ∃ m' ∈ moves n, m'.grow i d = m)
+    {n : ℕ} (hn : splittingThreshold r T d c ≤ n) (g : Game.{0}) :
+    g ∈ (moves (n + d)).map (SplitMove.eval C) ↔
+      ∃ h ∈ (moves n).map (SplitMove.eval C), g = h + D :=
+  split_coordinate_options_shift hd moves C D shift
+    (fun m s hs ↦ by obtain ⟨q, _, hq, hlen⟩ := deleted m s hs; exact ⟨q, hq, hlen⟩)
+    grow shrink hn g
 
 end Xxoxxo.Affine
 

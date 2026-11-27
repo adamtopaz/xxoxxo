@@ -6,7 +6,7 @@ Authors: The xxoxxo contributors
 module
 
 public import Xxoxxo.Decorated.Stock
-public import Mathlib.Data.Finset.Dedup
+public import Xxoxxo.Affine.Multiplicity
 public import Mathlib.Data.Fintype.Pi
 import Mathlib.Algebra.Order.Group.Unbundled.Basic
 public import Mathlib.Data.PNat.Defs
@@ -27,14 +27,6 @@ open Affine
 
 universe u v
 variable {I : Type v} {N : Type u} (P : StockGame I N)
-
-/-- Materialize a vector of multiplicities as a list of copies. -/
-def copies (kinds : List I) (m : I → ℕ) : List I :=
-  kinds.flatMap fun i ↦ List.replicate (m i) i
-
-theorem mem_copies {kinds : List I} {m : I → ℕ} {i : I} :
-    i ∈ copies kinds m ↔ i ∈ kinds ∧ 0 < m i := by
-  simp [copies, List.mem_replicate, Nat.pos_iff_ne_zero]
 
 private theorem value_copies (kinds : List I) (m : I → ℕ) :
     P.stockValue (copies kinds m) = (kinds.map (fun i ↦ m i • P.increment i)).sum := by

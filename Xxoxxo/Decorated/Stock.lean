@@ -150,7 +150,7 @@ theorem actual_value (base : Game.{0}) (s : List (Slot I N)) (extra : List I) :
   rw [actual, Cut.value_withComponents, total_components, balance_extra]
   abel
 
-private theorem balance_advance {s : List (Slot I N)} {z : Slot I N} (hz : z ∈ s) (h : N) :
+theorem balance_advance {s : List (Slot I N)} {z : Slot I N} (hz : z ∈ s) (h : N) :
     P.balance (advance s z h) = P.balance s - P.arena.value (P.node z) + P.arena.value h := by
   unfold balance
   rw [← List.sum_map_erase (P.arena.value ∘ P.node) hz]
