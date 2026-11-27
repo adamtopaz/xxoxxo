@@ -16,6 +16,8 @@ import Book.Consequences
 import Book.Strategies
 import Book.Decorations
 import Book.Guide
+import Book.Robustness
+import Book.FourTouches
 
 open Verso.Genre Manual
 open Book
@@ -50,13 +52,23 @@ rows, and the cut may expose either color at either end. Allow all those endpoin
 larger family satisfies a simpler law. Once a row has at least $`28` cells, adding six
 cells in phase adds exactly $`u`. Establishing this law is the substance of the proof.
 
-The first five chapters follow the original proof from the rules of play to the checked
-Lean theorem. The {ref "affine-comparison"}[finite comparison theorem] explains which parts
-survive when a board has a different background, when the players join its ends to make
-a cycle, or when only one side of an inequality can be certified. The
-{ref "bounded-strategies"}[stock game] gives a stronger test. The
-{ref "decorated-paths"}[two-ended boards] illustrate how to retain fixed decorations during an induction.
-To trace a particular calculation, follow {ref "proof-guide"}[the example with 31 blocks].
+There are two questions behind this calculation. When do translated option sets
+determine an exact shift of the game? And how much of the prediction survives if the
+board has the wrong colors, or the joins between blocks cease to form a path?
+{ref "robust-clobber"}[Graph Clobber] sets up the second question, including the
+uniform bound for color changes on a long row. The {ref "four-touches"}[four-touch
+argument] answers the first for the original conjecture by comparing two players'
+choices in a finite stock.
+
+The following chapters give the original endpoint proof, general finite comparison
+theorems and applications to cycles, other motifs and fixed decorations.
+Readers working directly in Lean can start with the {ref "proof-guide"}[worked
+calculation and source map]. Each mathematical chapter also identifies the declarations
+that implement its argument.
+
+{include 1 Book.Robustness}
+
+{include 1 Book.FourTouches}
 
 {include 1 Book.Play}
 

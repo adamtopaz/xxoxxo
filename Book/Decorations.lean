@@ -7,6 +7,7 @@ import VersoManual
 import Book.Diagram
 import Xxoxxo.Decorated.Caps
 import Xxoxxo.Decorated.Fixed
+import Xxoxxo.Decorated.MarkedLayout
 import Xxoxxo.Decorated.Coordinates
 import Xxoxxo.Decorated.Finite
 
@@ -92,3 +93,14 @@ the first representative of its residue class and count the steps removed.
 in a finite box and that both labels and option sets translate by the sum of those
 steps. Its conclusion produces precisely the stock needed by the
 {ref "bounded-strategies"}[finite strategy test].
+
+To see the move correspondence in Lean, start with
+{name}`Xxoxxo.Decorated.Marked.Capture.erase_mem_fragments` and
+{name}`Xxoxxo.Decorated.Marked.lift_capture`. They let us forget marks or recover
+them on an actual move. The two splice lemmas move a whole period on the long
+daughter while keeping the two captured cells together.
+{name}`Xxoxxo.Decorated.Marked.BlockInsertion.intervalType_eq` checks the unchanged
+finite profile. {name}`Xxoxxo.Decorated.Marked.layout_options_shift` then states
+the two-way option correspondence for a literal layout of fixed words and variable
+blocks. Its threshold is measured in cells of the chosen block, regardless of the
+lengths of the other blocks.

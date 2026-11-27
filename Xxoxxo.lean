@@ -8,11 +8,13 @@ module
 public import Xxoxxo.Conjecture
 public import Xxoxxo.Affine
 public import Xxoxxo.Decorated
+public import Xxoxxo.Robust
 
 /-!
 # Finite certificates for partizan games and periodic Clobber
 
 The original endpoint and repeated-block theorems are in `Xxoxxo`. The namespace
 `Xxoxxo.Affine` contains cut comparison, splitting and window criteria. Bounded strategy
-comparisons and Clobber with fixed decorations are in `Xxoxxo.Decorated`.
+comparisons and Clobber with fixed decorations are in `Xxoxxo.Decorated`. Graph positions,
+positive-exit stabilization and completions of the short-game group are in `Xxoxxo.Robust`.
 -/

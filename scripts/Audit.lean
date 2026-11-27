@@ -25,11 +25,16 @@ run_cmd do
     ``value_le_zero_of_even_white_runs, ``zero_le_value_of_even_black_runs,
     ``value_eq_zero_of_even_runs, ``value_evenRunWord,
     ``Decorated.StockGame.comparison_of_finite_tests, ``Decorated.StockGame.passes_of_direct_witness,
-    ``Decorated.short_game_comparison_of_finite_tests, ``Decorated.comparison_of_references, ``Decorated.stock_no_direct_right_witness,
+    ``Decorated.short_game_comparison_of_finite_tests, ``Decorated.comparison_of_references,
+    ``Decorated.stock_no_direct_right_witness,
     ``Decorated.stock_translation_identity, ``Decorated.jValue_add_up_lt_succ,
     ``Decorated.CoordinateWindow.compress, ``Decorated.exists_fixed_edges_repeat,
     ``Decorated.fixed_edges_card, ``Decorated.fixedWidthWindow, ``Decorated.capped_family_periodicity,
-    ``Decorated.capped_repeat_value, ``Decorated.cap_cutoff_failure]
+    ``Decorated.capped_repeat_value, ``Decorated.cap_cutoff_failure,
+    ``Decorated.Marked.layout_options_shift, ``Robust.translated_up_eq_of_positive_exits,
+    ``Robust.value_eq_add_restrict, ``Robust.value_congr, ``Robust.nsmul_up_add_star_presentation,
+    ``Robust.lowerSet_invertible_iff, ``Robust.tendsto_toProfile_iff,
+    ``Robust.no_continuous_add_of_strict_limit]
   for decl in theorems do
     let axioms ← collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax

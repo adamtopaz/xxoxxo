@@ -99,6 +99,33 @@ theorem exists_fixed_edges_repeat (background A B : Word) {width : ℕ}
       rw [show width - A.length + (i - width) = i - A.length by omega]
   · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by simpa using hi)]
 
+/-- Below the combined decoration widths, every word is represented using
+only the two ends. -/
+theorem short_word_has_edges (background w : Word) {L R : ℕ}
+    (hp : 0 < background.length) (hw : w.length ≤ L + R) :
+    ∃ e : Edges background L R, w = decoratedPath w.length e := by
+  let e : Edges background L R := ⟨⟨0, hp⟩, fun i => w[i.val]?.getD .x,
+    fun j => w.reverse[j.val]?.getD .x⟩
+  refine ⟨e, List.ext_getElem? ?_⟩
+  intro i
+  by_cases hi : i < w.length
+  · rw [decoratedPath_getElem? e hi]
+    by_cases hL : i < L
+    · unfold Edges.color
+      rw [dite_eq_left hL]
+      change w[i]? = some (w[i]?.getD .x)
+      rw [List.getElem?_eq_getElem hi]
+      rfl
+    · let j := w.length - 1 - i
+      have hR : j < R := by dsimp [j]; omega
+      have hj : w.reverse[j]? = w[i]? := List.getElem?_reverse' (by dsimp [j]; omega)
+      unfold Edges.color
+      rw [dite_eq_right hL, dite_eq_left hR]
+      change w[i]? = some (w.reverse[j]?.getD .x)
+      rw [hj, List.getElem?_eq_getElem hi]
+      rfl
+  · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by simpa using hi)]
+
 private def stoneEquiv : Stone ≃ Fin 2 where
   toFun
     | .x => 0
