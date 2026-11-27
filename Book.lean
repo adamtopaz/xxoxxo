@@ -52,8 +52,7 @@ finite comparison tests and uniform error bounds. Read their
   $`H-Cr\,u\le G\le H+Cr\,u`. The error depends on neighborhoods of the edits.
   On an `xxo` path, $`k` arbitrary color changes cost at most $`330ku`.
 
-Here $`u=\uparrow=\{0\mid *\}` is the game _up_. The first three rows illustrate
-why values on a joined board need their own calculation.
+Here $`u=\uparrow=\{0\mid *\}` is the game _up_. Select a block count to see how the value changes as the path grows.
 
 :::firstBoards
 :::

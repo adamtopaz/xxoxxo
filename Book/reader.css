@@ -16,6 +16,16 @@ header { box-shadow: none; border-bottom: 1px solid #c6d4ca; }
 @media (min-width: 701px) {
   .header-title { padding-left: var(--verso--content-padding-x); }
 }
+@media (max-width: 700px) {
+  :root { --search-bar-width: clamp(6rem, 28vw, 11rem); }
+  .header-title {
+    width: calc(100% - var(--search-bar-width) - 1.5rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-title h1 { display: inline; }
+}
 main .titlepage h1 {
   text-align: left; font-family: var(--verso-text-font-family);
   font-size: clamp(2.05rem, 4.2vw, 3.15rem); font-weight: 550; line-height: 1.13;

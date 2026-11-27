@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
+import Xxoxxo.MainResults
 import Xxoxxo.Conjecture
 import Xxoxxo.Affine.Original
 import Xxoxxo.Robust.TorsionSubgroup
@@ -24,6 +25,10 @@ and $`*=\{0\mid0\}`. The three statements below use different measures of
 length. The first counts whole blocks, the second counts copies of an
 increment, and the third counts vertices near edits.
 
+Each result also has a statement in a self-contained Comparator challenge.
+The {ref "proof-guide"}[audit guide] explains the independent definitions and
+how to check the three proofs together. [Read the challenge](https://github.com/adamtopaz/xxoxxo/blob/main/Challenge.lean)
+
 # The original Clobber conjecture
 
 For each nonnegative integer $`t`, the unbroken path consisting of $`t`
@@ -32,7 +37,9 @@ copies of `xxo` has value $`\lceil t/2\rceil u`. Here `x` is a black stone,
 shows that six more cells add one up on every path of length at least $`28`
 in the family.
 
-{docstring Xxoxxo.Robust.xxoxxo_conjecture_four_touch}
+{docstring Xxoxxo.MainResults.original_xxo}
+
+{name}`Xxoxxo.Robust.xxoxxo_conjecture_four_touch` states the result for words.
 
 {ref "four-touches"}[The four-touch proof] derives the endpoint theorem from
 the general comparison mechanism and a certificate through length $`67`.
@@ -50,14 +57,18 @@ presentation whose followers remain in $`T`. Define
 $$`Q_n=\{L+nD\mid R+nD\},\qquad B_n=Q_n-nD.`
 
 Both starting-player outcomes of $`B_n-A` become constant. A finite computation
-gives a cutoff. Accordingly each of $`A+nD\le Q_n`, $`Q_n\le A+nD`, and
+gives a cutoff. If $`f` counts followers of $`-A`, including itself, and
+$`q` counts distinct followers of all the listed cut options, the certified
+cutoff is $`2|T|f(q+1)`. Accordingly each of $`A+nD\le Q_n`, $`Q_n\le A+nD`, and
 equality can be tested for all $`n` by inspecting finitely many stocks.
 The manuscript assumes $`D>0`. The proof only uses $`D\ge0` for monotonicity.
 Without a sign assumption the same finite data give eventual periodicity.
 
-{docstring Xxoxxo.Robust.short_torsion_translation_stable}
+{docstring Xxoxxo.MainResults.short_torsion_translation_stabilization}
 
-In the declaration, `HasShortTorsionForms` is the follower hypothesis,
+The library version with the explicit bound is {name}`Xxoxxo.Robust.short_torsion_translation_stable_from_cutoff`.
+
+In that declaration, `HasShortTorsionForms` is the follower hypothesis,
 `shortCut` builds the cut from the two lists, and `leftFlag` records whether
 Left wins for the starting player `p`. {ref "outcome-limits"}[The row calculation]
 explains how to obtain the cutoff and what convergence means for game values.
@@ -83,7 +94,9 @@ in a marked monochromatic component directly to a nearby mark. A linearly
 ordered numbering puts all the reference paths on a single ambient path
 with some edges omitted. The actual graph may add edges between any vertices.
 
-{docstring Xxoxxo.Robust.periodic_network_stability}
+{docstring Xxoxxo.MainResults.periodic_network_edit_bound}
+
+{name}`Xxoxxo.Robust.periodic_network_stability` is the library theorem.
 
 Here `PathMotif` holds the residual and drift estimates, `InteriorColors` fixes
 only vertices with two reference neighbors, and `Within` expands to the two

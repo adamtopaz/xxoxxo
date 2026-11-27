@@ -5,6 +5,9 @@ Authors: The xxoxxo contributors
 -/
 import VersoManual
 import Xxoxxo.Robust.ProfileLimits
+import Xxoxxo.Robust.Signed
+import Xxoxxo.Robust.VectorClipping
+import Xxoxxo.Robust.TorsionSubgroup
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -35,6 +38,14 @@ each Left winning bit. Each strict change uses up a previously false bit, so a
 row of width $`w` becomes fixed after at most $`w` changes. A repeated row cannot
 start changing again because it has exactly the same successor.
 
+How do we choose ranks when distinct presentations have the same value? For
+each $`\gamma\in T`, choose a follower-closed presentation of least rank, where
+rank counts distinct proper subpositions. Each option has lower rank and is
+itself a candidate presentation for its value. Replacing it by the chosen
+presentation for that value can only lower the rank further. This makes
+moves within $`T` well founded even after identifying equal game values.
+{name}`Xxoxxo.Robust.torsionArena` carries out that choice.
+
 # Compute the diagonal
 
 Fix $`n` and build a second table. At row $`j` its entries are the outcomes of
@@ -52,7 +63,9 @@ both inequalities against $`A`, including equality when both hold.
 
 {name}`Xxoxxo.Robust.TranslationRows.computed_correct` connects the Boolean
 calculation to the actual game. {name}`Xxoxxo.Robust.TranslationRows.computed_stable`
-uses the sum of the two row widths as a cutoff. The short-form constructor
+uses the sum of the two row widths as a cutoff. With explicit finite tables,
+the computation enumerates the rows. For general short forms the Lean adapter
+uses classical choice to enumerate their finite move sets. The short-form constructor
 builds the follower sets for an arbitrary anchor and finite option lists.
 {name}`Xxoxxo.Robust.short_nimber_translation_stable` treats the entire family
 $`D=\{0\mid *m\}` for nonzero finite $`m`. Nimbers below a sufficiently large
@@ -64,6 +77,65 @@ function that applies all the remaining cut updates. Advancing $`n` extends
 this function by one transition. The pair has only finitely many possible
 values, so its orbit eventually repeats. The resulting game outcomes inherit
 the period. [Finite-state proof](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/Stabilization.lean) · [Short-game entry points](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/ShortTranslation.lean)
+
+# Several increments with different signs
+
+Consider increments $`k_i u+\eta_i`, where $`k_i` is an integer and
+$`\eta_i` is a finite nimber. A count vector $`m` gives a single up coefficient
+$`z=\sum_i m_i k_i`. Each nimber added to itself is zero, so the remaining
+nimber depends only on the parities of the counts. For each parity vector,
+absorb its nimber into the cut options and anchor. The positive tail in $`z`
+stabilizes by the row theorem. To handle the negative tail, conjugate all
+games, exchanging the Left and Right option lists and starting-player flags.
+Taking the largest cutoff over the finitely many parity vectors leaves two
+constant tails and a finite middle. {name}`Xxoxxo.Robust.signed_flags_clip`
+states the resulting clipping identity.
+
+A semilinear set of admissible counts is a finite union of sets of the form
+$`a+\sum_j c_j v_j` with $`c_j\ge0`. Which clipped weights and parities occur
+in one such set? Read the binary digits of all $`c_j` together, most significant
+first. Each digit doubles the partial weight and adds a bounded signed sum.
+Beyond a threshold covering all one-digit contributions and the base weight,
+no continuation can bring the weight back into the finite middle. The
+machine can remember just the side of that threshold, the exact middle
+weights, and the latest parity bits. Every coefficient vector has a padded
+binary expansion, so exploring its reachable states tests the whole piece.
+{name}`Xxoxxo.Robust.testSignedSemilinear_iff` proves the arithmetic decision
+procedure, and {name}`Xxoxxo.Robust.signed_nimber_semilinear_comparison`
+connects its Boolean answer to both game outcomes.
+
+# Independent positive stocks with dicot data
+
+A game is _dicot_ if at every follower either both players have a move or
+neither does. Now let $`A,L,R` have dicot presentations, with a Left option
+available in the cut. Suppose each positive increment $`D_i` has only nimbers
+as options. Let $`b` bound the birthdays of all $`q+F`, where $`q` is a cut
+option and $`F` is a follower of $`-A`. A stock of $`b+2` copies of any
+one increment makes such an exit positive, even in the presence of another
+nimber. The other untouched increments can only increase it.
+
+For the birthday estimate, first consider a terminal dicot. A positive
+increment of the indicated kind has zero as a Left option. With a nimber
+and at least one copy, Left wins moving first by removing the nonzero
+nimber or opening a copy. With two copies Left can also answer any opening
+by Right. At a nonterminal dicot, Left can play there to lower its birthday.
+A Right move there lowers it as well. If Right opens a stock copy or the
+nimber, Left replies in the dicot, while the remaining stock still meets
+the smaller birthday bound. {name}`Xxoxxo.Robust.dicot_nimber_stock_pos`
+proves the estimate by induction.
+
+Clip one coordinate at a time. Keep the other stocks in a follower arena,
+so their individual legal moves remain available. Their residual contribution
+has a nimber lower bound, enough for the birthday estimate to make every cut
+exit positive once the distinguished stock has been touched sufficiently
+often. At that point Left can open the cut immediately. Before reaching it,
+an untouched distinguished copy on either side can match a move on the
+other side. This identifies the two starting-player flags before and after
+clipping, and induction over the coordinates proves the cube bound. A
+universal comparison thus reduces to the cube $`\{0,\ldots,b+2\}^I`.
+{name}`Xxoxxo.Robust.exists_exit_birthday_bound` supplies the common birthday
+bound, and {name}`Xxoxxo.Robust.dicot_vector_finite_tests` applies the cube
+test to any predicate of the two flags.
 
 # Two completions and what they preserve
 

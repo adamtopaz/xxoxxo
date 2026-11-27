@@ -7,6 +7,7 @@ module
 
 public import Xxoxxo.Robust.Torsion
 public import Xxoxxo.Decorated.ShortArena
+public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Tactic.Abel
 
@@ -149,23 +150,46 @@ private theorem shortRows_specification {Γ : Type*} (A : ShortForm) (L R : List
   congr 1
   abel
 
-/-- For short cut options and anchor, both comparison flags stabilize at the finite-row cutoff. -/
+/-- The sum of the pure-stock row width and the comparison row width.
+The pure row pairs a cut-option follower with a negative-anchor follower.
+Both rows include the torsion coordinate and both starting conventions. -/
+@[expose] def shortTranslationCutoff {Γ : Type*} (A : ShortForm) (L R : List ShortForm) : ℕ :=
+  Nat.card ((ShortFollowers (L ++ R) × ShortFollowers [A.neg]) × Γ × Player) +
+    Nat.card (ShortFollowers [A.neg] × Γ × Player)
+
+/-- Both comparison flags agree with their cutoff values from the explicit row-width bound on. -/
+theorem short_translation_stable_from_cutoff {Γ : Type*} [Finite Γ]
+    (A : ShortForm) (L R : List ShortForm)
+    (T : Arena Γ) (D D' : Cut) (hneg : D'.value = -D.value)
+    (J : Jumps D T) (J' : Jumps D' T) (γ : Γ) (hγ : T.value γ = 0) (hD : 0 ≤ D.value) :
+    let cutoff := shortTranslationCutoff (Γ := Γ) A L R
+    ∀ n ≥ cutoff, ∀ p,
+      leftFlag p (((shortCut L R).translate (n • D.value)).value - (A.value + n • D.value)) =
+      leftFlag p (((shortCut L R).translate (cutoff • D.value)).value -
+        (A.value + cutoff • D.value)) := by
+  let := Fintype.ofFinite Γ
+  let X := shortTranslationRows A L R T D D' hneg J J'
+  let cutoff := TranslationRows.cutoff (F := ShortFollowers [A.neg])
+    (H := ShortFollowers (L ++ R) × ShortFollowers [A.neg]) (Γ := Γ)
+  have he : shortTranslationCutoff (Γ := Γ) A L R = cutoff := by
+    simp only [shortTranslationCutoff, cutoff, TranslationRows.cutoff, Nat.card_eq_fintype_card]
+  dsimp only
+  rw [he]
+  intro n hn p
+  have h := congrFun (congrFun (congrFun (X.computed_stable hD n hn)
+    (ShortFollowers.seed A.neg (by simp))) γ) p
+  exact (shortRows_specification A L R T D D' hneg J J' γ hγ n p).symm.trans
+    (h.trans (shortRows_specification A L R T D D' hneg J J' γ hγ cutoff p))
+
+/-- For short cut options and anchor, both comparison flags eventually stabilize. -/
 theorem short_translation_stable {Γ : Type*} [Finite Γ] (A : ShortForm) (L R : List ShortForm)
     (T : Arena Γ) (D D' : Cut) (hneg : D'.value = -D.value)
     (J : Jumps D T) (J' : Jumps D' T) (γ : Γ) (hγ : T.value γ = 0) (hD : 0 ≤ D.value) :
     ∃ cutoff : ℕ, ∀ n ≥ cutoff, ∀ p,
       leftFlag p (((shortCut L R).translate (n • D.value)).value - (A.value + n • D.value)) =
       leftFlag p (((shortCut L R).translate (cutoff • D.value)).value -
-        (A.value + cutoff • D.value)) := by
-  let := Fintype.ofFinite Γ
-  let X := shortTranslationRows A L R T D D' hneg J J'
-  refine ⟨TranslationRows.cutoff (F := ShortFollowers [A.neg])
-    (H := ShortFollowers (L ++ R) × ShortFollowers [A.neg]) (Γ := Γ), ?_⟩
-  intro n hn p
-  have h := congrFun (congrFun (congrFun (X.computed_stable hD n hn)
-    (ShortFollowers.seed A.neg (by simp))) γ) p
-  exact (shortRows_specification A L R T D D' hneg J J' γ hγ n p).symm.trans
-    (h.trans (shortRows_specification A L R T D D' hneg J J' γ hγ _ p))
+        (A.value + cutoff • D.value)) :=
+  ⟨_, short_translation_stable_from_cutoff A L R T D D' hneg J J' γ hγ hD⟩
 
 /-- For short cut options and anchor, arbitrary signed increments with finite torsion data
 give eventually periodic comparison flags. -/

@@ -52,7 +52,7 @@ and keep the successor nonnegative. The corresponding negative award favors
 Right on a winning Right opening. So the map also reflects comparisons.
 {name}`Xxoxxo.Robust.Reward.form_nonneg` gives the reply argument and
 {name}`Xxoxxo.Robust.Reward.hom_le_hom_iff` states the order equivalence.
-An ordinary zero bonus recovers the original game form.
+A menu consisting of the single bonus zero recovers the original game form.
 
 # Read an old formula under the new rule
 

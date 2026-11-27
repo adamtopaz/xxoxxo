@@ -6,7 +6,7 @@ Authors: The xxoxxo contributors
 import VersoManual
 import Xxoxxo.Affine.Applications
 import Xxoxxo.Affine.EvenRuns
-import Xxoxxo.Affine.CycleValue
+import Xxoxxo.Robust.CycleGraph
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -77,6 +77,14 @@ pairs of inequalities cover every larger cycle. The two-block path is worth $`u`
 Closing it into a circle gives the exceptional zero in the following theorem.
 
 {docstring Xxoxxo.Affine.xxo_cycle_value}
+
+This calculation also describes the game on an actual cycle graph. After each
+capture, choose the new target as the first vertex of a path and enumerate the
+remaining occupied vertices around the circle, away from the vacancy. The map
+preserves colors and adjacency, including at the join. Thus
+{name}`Xxoxxo.Robust.value_cycle` identifies graph play with the cut of
+oriented path options for every word of length at least three, and
+{name}`Xxoxxo.Robust.xxo_graph_cycle_value` transfers the formula to that graph.
 
 # A lower bound for `xxxo`
 

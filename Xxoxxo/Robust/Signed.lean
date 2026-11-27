@@ -127,6 +127,20 @@ theorem nsmul_of_two_torsion (t : Game.{0}) (ht : t + t = 0) (n : ℕ) :
     rw [succ_nsmul, ih]
     by_cases h : n % 2 = 1 <;> simp [h, show (n+1) % 2 = 1 ↔ ¬n % 2 = 1 by omega, ht]
 
+/-- A finite nim heap as an element of the subgroup of short Conway games. -/
+def shortNimber (m : ℕ) : ShortValue :=
+  ShortForm.toShortValue ⟨IGame.nim (Nimber.of m), by
+    rw [IGame.short_iff_birthday_finite, IGame.birthday_nim]
+    exact NatOrdinal.natCast_lt_omega0 m⟩
+
+@[simp] theorem shortNimber_val (m : ℕ) : (shortNimber m).val = nimValue m := rfl
+
+@[simp] theorem shortNimber_add_self (m : ℕ) : shortNimber m + shortNimber m = 0 := by
+  apply Subtype.ext
+  change nimValue m + nimValue m = 0
+  rw [← nimValue_xor]
+  simp
+
 /-- Summing signed stocks produces one integer weight and one parity-dependent game. -/
 theorem sum_signed_increments {I : Type*} [Fintype I] (w : I → ℤ) (t : I → Game.{0})
     (ht : ∀ i, t i + t i = 0) (m : I → ℕ) :
@@ -173,6 +187,19 @@ theorem signed_semilinear_comparison {I : Type*} [Fintype I] (w : I → ℤ) (t 
     simpa only [hep, countParity, Bool.decide_coe, decide_eq_true_eq, clipSigned] using
       hb (countParity m) (signedWeight w m) p
   simp only [he]
+
+/-- Signed stocks with a finite nim heap attached to each increment admit a universal
+comparison test on any finite union of linear sets of multiplicities. -/
+theorem signed_nimber_semilinear_comparison {I : Type*} [Fintype I] (w : I → ℤ) (heap : I → ℕ)
+    (L R : List ShortForm) (A : ShortForm) (accept : (Player → Bool) → Bool) :
+    ∃ b : ℕ, ∀ pieces : List (SemilinearPiece I),
+      testSignedSemilinear w b (fun z parity ↦ accept (fun p ↦ shiftFlag (shortCut L R) A.value
+        (z • up + ∑ i, if parity i then nimValue (heap i) else 0) p)) pieces = true ↔
+      ∀ m : I → ℕ, (∃ piece ∈ pieces, piece.Contains m) →
+        accept (fun p ↦ shiftFlag (shortCut L R) A.value
+          (∑ i, m i • (w i • up + nimValue (heap i))) p) = true :=
+  signed_semilinear_comparison w (fun i ↦ shortNimber (heap i))
+    (fun i ↦ shortNimber_add_self (heap i)) L R A accept
 
 end Xxoxxo.Robust
 end

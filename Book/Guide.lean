@@ -44,6 +44,12 @@ The uniform bound is {name}`Xxoxxo.Affine.xxxo_endpoint_lower`.
   * Find the argument for
   * Start in the source
 *
+  * From the two row widths to a cutoff for actual short games
+  * [Row stabilization](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/Stabilization.lean) and [subgroup bridge](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/TorsionSubgroup.lean)
+*
+  * From individual repair moves to the bound on edited networks
+  * [Game comparison](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/GraphStability.lean) and [periodic networks](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Robust/PathNetworks.lean)
+*
   * An ordinary Clobber capture and its two fragments
   * [Words](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Board/Words.lean)
 *
@@ -72,6 +78,32 @@ The uniform bound is {name}`Xxoxxo.Affine.xxxo_endpoint_lower`.
   * [Caps](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/Decorated/Caps.lean)
 :::
 
+# Auditing a main theorem with Comparator
+
+The challenge specifies three statements using only upstream game theory and
+Mathlib. Start with `OriginalXXO`. It puts stones on a path with $`3t` vertices
+and colors vertex $`i` white precisely when $`i\equiv2\pmod3`. Follow
+`pathValue` to `graphForm`. Each option chooses adjacent opposite-colored
+occupied vertices, erases the source, and sets the target to the moving color.
+The occupied count drops at each capture. The conclusion compares the Conway
+value of this tree with $`\lceil t/2\rceil u`.
+[Standalone challenge](https://github.com/adamtopaz/xxoxxo/blob/main/Challenge.lean)
+
+For `ShortTorsionTranslationStabilization`, inspect the two winning flags and
+the hypotheses on presentations of the finite subgroup. For
+`PeriodicNetworkEditBound`, inspect the clean path residuals in `PeriodicMotif`
+and the sum over occupied balls in `editCharge`. All three targets appear at
+the end of the same file. Its only proof holes mark those targets.
+
+Run `lake comparator` from the repository on Linux with Bubblewrap installed.
+Comparator builds the challenge and solution in separate environments, checks
+agreement of the statements and the definitions they depend on, and runs the
+Lean kernel on the solution proofs. The configuration permits propositional
+extensionality, choice and quotient soundness. The bridges in
+`MainResults` identify the challenge's definitions with the games, paths,
+torsion cuts and edit charges used throughout the book.
+[Comparator configuration](https://github.com/adamtopaz/xxoxxo/blob/main/comparator.json) · [Proof bridges](https://github.com/adamtopaz/xxoxxo/blob/main/Xxoxxo/MainResults.lean)
+
 # Replaying the checks
 
 From a checkout, `lake build Xxoxxo Book` checks the library and elaborates the book's Lean
@@ -79,7 +111,7 @@ references. Run `lake env lean scripts/Audit.lean` to see the transitive axiom d
 of the published theorems. The audit fails on an axiom outside Lean's standard
 `propext`, `Classical.choice` and `Quot.sound`.
 
-Both generators use ordinary Python. They propose finite short-game computations, including
+The certificate generators use ordinary Python. They propose finite short-game computations, including
 shorter presentations of sums. To use a proposed equality, Lean proves both comparisons.
 For a board, the proof also identifies the words left by every legal move. The bounded
 stocks use a separate finite search in Lean, with a theorem relating the Boolean result

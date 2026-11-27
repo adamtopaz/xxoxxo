@@ -15,6 +15,8 @@ open Lean Xxoxxo
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let theorems := #[
+    ``MainResults.original_xxo, ``MainResults.short_torsion_translation_stabilization,
+    ``MainResults.periodic_network_edit_bound, ``Robust.signed_nimber_semilinear_comparison,
     ``xxoxxo_conjecture, ``endpoint_periodicity, ``Affine.xxoxxo_conjecture_via_affine,
     ``Affine.lower, ``Affine.upper, ``Affine.exact_value, ``Affine.split_coordinate_options_shift,
     ``Affine.Octal.guy_smith_of_classical_window, ``Affine.path_period_of_checks,

@@ -102,8 +102,22 @@ private theorem negativeCut_subgroup (T : AddSubgroup Game.{0}) (D : Cut)
   obtain ⟨g, hg, rfl⟩ := List.mem_map.mp h
   exact T.neg_mem (options (-p) g hg)
 
-/-- The actual comparison flags stabilize if the increment is nonnegative and its chosen
-options lie in a finite subgroup with short follower-closed representatives. -/
+/-- Translating a short cut by a nonnegative increment with finite torsion options
+stabilizes both comparison flags by the explicit row-width cutoff. -/
+theorem short_torsion_translation_stable_from_cutoff (A : ShortForm) (L R : List ShortForm)
+    (D : Cut) (hD : 0 ≤ D.value) (T : AddSubgroup Game.{0}) [Finite T]
+    (short : HasShortTorsionForms T) (options : ∀ p q, q ∈ D.options p → q ∈ T) :
+    let cutoff := shortTranslationCutoff (Γ := T) A L R
+    ∀ n ≥ cutoff, ∀ p,
+      leftFlag p (((shortCut L R).translate (n • D.value)).value - (A.value + n • D.value)) =
+      leftFlag p (((shortCut L R).translate (cutoff • D.value)).value -
+        (A.value + cutoff • D.value)) :=
+  short_translation_stable_from_cutoff A L R (torsionArena T short) D (negativeCut D)
+    (negativeCut_value D) (subgroupJumps T short D options)
+    (subgroupJumps T short (negativeCut D) (negativeCut_subgroup T D options))
+    (⟨0, T.zero_mem⟩ : T) (by simp) hD
+
+/-- The actual comparison flags eventually stabilize under the finite torsion hypotheses. -/
 theorem short_torsion_translation_stable (A : ShortForm) (L R : List ShortForm)
     (D : Cut) (hD : 0 ≤ D.value) (T : AddSubgroup Game.{0}) [Finite T]
     (short : HasShortTorsionForms T) (options : ∀ p q, q ∈ D.options p → q ∈ T) :
@@ -111,10 +125,7 @@ theorem short_torsion_translation_stable (A : ShortForm) (L R : List ShortForm)
       leftFlag p (((shortCut L R).translate (n • D.value)).value - (A.value + n • D.value)) =
       leftFlag p (((shortCut L R).translate (cutoff • D.value)).value -
         (A.value + cutoff • D.value)) :=
-  short_translation_stable A L R (torsionArena T short) D (negativeCut D)
-    (negativeCut_value D) (subgroupJumps T short D options)
-    (subgroupJumps T short (negativeCut D) (negativeCut_subgroup T D options))
-    (⟨0, T.zero_mem⟩ : T) (by simp) hD
+  ⟨_, short_torsion_translation_stable_from_cutoff A L R D hD T short options⟩
 
 /-- Without a sign restriction, the same finite torsion hypotheses give periodic flags. -/
 theorem short_torsion_translation_eventually_periodic (A : ShortForm) (L R : List ShortForm)

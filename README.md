@@ -19,11 +19,33 @@
 The original statement is Conjecture 3.3 of Albert, Grossman, Nowakowski and Wolfe.
 [*An Introduction to Clobber*](https://sites.ualberta.ca/~hayward/papers/AGNW.pdf)
 
+## Verify the main theorems with Comparator
+
+Read the three statements in [Challenge.lean](Challenge.lean). This standalone file imports
+only upstream libraries. It specifies the board, legal capture, winning flags, periodic
+reference paths, and edit charge. The three proof holes identify Comparator’s targets.
+[MainResults.lean](Xxoxxo/MainResults.lean) proves them using the library.
+
+On Linux, install Elan and Bubblewrap and run the following in a checkout.
+
+```sh
+lake exe cache get
+lake comparator
+```
+
+Comparator checks the statements and their definitions, audits transitive axioms, and
+replays the solution proofs in Lean’s kernel. The configuration permits only
+`propext`, `Quot.sound` and `Classical.choice`. [Verification configuration](comparator.json)
+
 ## Using the library
 
 ```lean
 import Xxoxxo
 open Xxoxxo
+
+#check MainResults.original_xxo
+#check MainResults.short_torsion_translation_stabilization
+#check MainResults.periodic_network_edit_bound
 
 #check xxoxxo_conjecture                    -- The original repeated-block proof
 #check Affine.xxoxxo_conjecture_via_affine   -- The same statement from the general theorem

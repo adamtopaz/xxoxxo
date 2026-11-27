@@ -33,3 +33,9 @@ name = "Xxoxxo"
 name = "Book"
 # Verso chapters use #doc and Markdown headings as their source format.
 leanOptions = { weak.linter.mathlibStandardSet = false }
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

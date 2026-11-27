@@ -32,6 +32,13 @@ jobs:
         run: |
           lake build Xxoxxo
           lake env lean scripts/Audit.lean
+      - name: Verify the three main theorems with Comparator
+        run: |
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          lake comparator
       - name: Build the book
         run: |
           lake build Book

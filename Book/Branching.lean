@@ -45,7 +45,7 @@ black leaves therefore gives the same value. Keeping one leaf turns the board
 into an ordinary path with two black stones at its left end.
 {name}`Xxoxxo.Robust.fork_value_via_path` applies the path theorem directly.
 
-Keeping two leaves gives an independent proof and a stronger periodicity
+Keeping two leaves gives a second proof and a stronger periodicity
 statement. Allow both the hub and the far end to have either color. A capture
 away from the hub leaves an ordinary path and a smaller fork. A leaf entering
 the hub leaves a path with a two-letter cap. Vacating the hub leaves isolated
@@ -53,8 +53,9 @@ stones and a path. Entering the hub from the arm leaves a small star-shaped
 component and one long path. In each case, a six-cell insertion in a long
 daughter translates its value by one up. The checker supplies $`160` shifts
 through length $`73`, $`48` witnesses and $`24` base values. The induction
-extends the shift to all four endpoint types at every arm length at least
-$`28`. Restricting to whole blocks and applying leaf saturation gives
+extends the shift to all four endpoint types on forks with at least $`28`
+vertices. This counts the hub and both leaves, so the arm has at least $`25`
+cells. Restricting to whole blocks and applying leaf saturation gives
 
 {docstring Xxoxxo.Robust.fork_value}
 
