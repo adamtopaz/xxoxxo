@@ -7,6 +7,7 @@ module
 
 public import Xxoxxo.Board
 import Xxoxxo.Certificate.Instances
+import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 
