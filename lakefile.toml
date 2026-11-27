@@ -1,0 +1,32 @@
+name = "xxoxxo"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Xxoxxo"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+autoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "CombinatorialGames"
+git = "https://github.com/vihdzp/combinatorial-games.git"
+rev = "8a1c9d2f043f6fd342156ba130540d1d277ade56"
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Xxoxxo"
+
+[[lean_lib]]
+name = "Book"

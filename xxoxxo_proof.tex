@@ -1,0 +1,611 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.06in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A proof of the xxoxxo conjecture}}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\word}[1]{\text{\texttt{#1}}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\bracegame}[2]{\{\,#1\mid #2\,\}}
+\newcommand{\refcase}[1]{\textup{(\ref{#1})}}
+\newcommand{\leanname}[1]{\nolinkurl{#1}}
+\definecolor{codegray}{gray}{0.96}
+\lstset{
+  language=Python,
+  basicstyle=\small\ttfamily,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  framerule=0pt,
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt
+}
+
+\title{A proof of the \texorpdfstring{\texttt{xxoxxo}}{xxoxxo} conjecture}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove Albert, Grossman, Nowakowski and Wolfe's conjecture that the
+linear Clobber position formed by concatenating \(t\) copies of
+\(\word{xxo}\) has value \(\lceil t/2\rceil\,\uparrow\) for all
+\(t\ge 0\). The proof establishes a stronger periodicity result for
+positions with every possible endpoint coloring by combining a
+finite exact computation with an induction on the length. The
+complete checker and a Lean formalization plan are included.
+\end{abstract}
+
+\begin{theorem}[Albert--Grossman--Nowakowski--Wolfe, Conjecture 3.3]
+\label{thm:main}
+For every \(t\in\mathbb N\),
+\[
+  \val\bigl((\word{xxo})^t\bigr)
+    = \left\lfloor\frac{t+1}{2}\right\rfloor\,\uparrow .
+\]
+The power on the left is word concatenation. The multiple on the
+right is a disjunctive sum.
+\end{theorem}
+
+The conjecture was stated in \cite[p.~4]{agnw}. Folkersen, Bashir,
+Tavakoli and M\"uller verified it through \(t=28\) by exact
+outcome comparisons \cite{seg}. The supplied sketch proves a
+weaker outcome statement for positive \(t\). Its displayed value
+at \(t=3\) should be \(2\uparrow\). The finite calculation below
+checks this value directly. The alternating-color conjecture
+proved in \cite{alt} concerns the pattern \(\word{xo}\).
+
+\section{Moves and game order}
+
+We use normal play. Left owns \(\word{x}\), and Right owns
+\(\word{o}\). A move replaces an adjacent enemy stone by the
+moving stone and leaves a vacancy at the source. A vacancy
+permanently separates the two sides of the path. We therefore
+write the position after a move as a disjunctive sum of its two
+contiguous words, with the empty word allowed. A monochromatic
+word has value zero.
+
+For a game \(G\), the symbols \(G^{\mathrm L}\) and
+\(G^{\mathrm R}\) denote its options for the respective players.
+All comparisons below are in the order of short partizan games.
+Conway's recursive order test is
+\begin{equation}\label{eq:comparison}
+ G\le H
+ \quad\Longleftrightarrow\quad
+ \bigl(\forall G^{\mathrm L},\ H\nleq G^{\mathrm L}\bigr)
+ \ \text{and}\
+ \bigl(\forall H^{\mathrm R},\ H^{\mathrm R}\nleq G\bigr).
+\end{equation}
+Game equality means mutual comparison. In particular it is
+preserved under disjunctive sum. We use \(u=\uparrow=\bracegame{0}{*}\)
+and \(*=\bracegame{0}{0}\). To see that \(\val(\word{xxo})=u\),
+Left can only leave two isolated black stones, and Right can
+only leave a two-stone \(\word{xo}\) component worth \(*\).
+
+We will use two consequences of \eqref{eq:comparison}. Any
+Left option of a game is unable to lie above the game, and any
+Right option is unable to lie below it. This follows by applying
+\eqref{eq:comparison} to \(G\le G\). As a result, a Left option
+may be deleted when another Left option lies above it. For
+example, if \(G'\) is the game after that deletion, \(G'\le G\)
+follows from the shared options, and \(G\le G'\) follows because
+\(G'\) cannot lie below the retained dominating option. The
+rule for a Right option uses the reverse order.
+
+We also use the following bypass rule. Suppose \(l\) is a Left
+option of \(G\) and \(r\) is a Right option of \(l\) satisfying
+\(r\le G\). Let \(G'\) replace \(l\) by the Left options of \(r\).
+Then \(G'=G\). To see \(G'\le G\), the newly introduced Left
+options cannot lie above \(G\), since then they would lie above
+\(r\). The remaining Left options and the Right options satisfy
+the test by being shared. To see \(G\le G'\), first observe
+\(r\le G'\). The Left options of \(r\) occur in \(G'\), and no
+Right option of \(G'\) lies below \(r\) since it is also a Right
+option of \(G\) and \(r\le G\). Hence \(G'\nleq l\) by the
+Right option \(r\) of \(l\). The shared options finish the test.
+The right-handed bypass rule follows by negation.
+
+\begin{lemma}\label{lem:two}
+The game \(2u\) has the presentation \(\bracegame{0}{u+*}\).
+\end{lemma}
+
+\begin{proof}
+From the sum of two copies of \(u\), the sole Left option by
+value is \(u\), and the sole Right option is \(u+*\). The game
+\(u\) is positive by \eqref{eq:comparison}. The game \(2u+*\)
+is positive as well. Left playing first can remove the star
+and leave \(2u>0\). Every first move by Right leaves either
+\(2u\), by removing the star, or \(u\), by moving in one copy of
+\(u\) and using \(*+*=0\). Thus \(*\le 2u\), and the Left
+option \(u\) of \(2u\) can be bypassed through its Right option
+\(*\). The Left option of \(*\) is \(0\), giving the presentation.
+\end{proof}
+
+\begin{lemma}[Adding \(2u\) to an option set]\label{lem:lift}
+Let \(G=\bracegame{L}{R}\) for sets \(L,R\) of option values,
+and set \(H=\bracegame{L+2u}{R+2u}\), where a translate of a set
+means translation of each element. Suppose there are
+\(l\in L\) and \(r\in R\) satisfying
+\begin{equation}\label{eq:witness}
+ G\le l+2u,\qquad r+u\le G+* .
+\end{equation}
+Then \(H=G+2u\).
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:two}, a presentation of \(G+2u\) includes the
+options of \(H\), plus a Left option \(G\) and a Right option
+\(G+u+*\). The Left option \(l+2u\) dominates \(G\). The Right
+option \(r+2u\) dominates \(G+u+*\) by the second inequality of
+\eqref{eq:witness}. If an extra option already occurs in the
+corresponding set for \(H\), the set is already correct. Otherwise
+delete it by domination.
+\end{proof}
+
+\section{Periodicity with arbitrary endpoints}
+
+Index the repeating pattern by the function
+\(p\colon\mathbb Z/3\mathbb Z\to\{\word{x},\word{o}\}\) with
+\(p(0)=p(1)=\word{x}\) and \(p(2)=\word{o}\).
+For \(n\ge 2\) and a triple \(\tau=(s,a,b)\) consisting of a
+phase \(s\in\mathbb Z/3\mathbb Z\) and two endpoint colors \(a,b\),
+let \(W_n^\tau\) be the word with letters \(w_0,\dots,w_{n-1}\)
+given by
+\[
+    w_0=a,\quad w_{n-1}=b,\qquad
+    w_i=p(s+i-1)\quad (1\le i\le n-2).
+\]
+Write \(g_n^\tau=\val(W_n^\tau)\). The twelve triples suffice at
+each length. After any clobber, each remaining fragment of length
+at least two has the same description, possibly with a different
+phase and endpoints. Indeed its interior is a subword of the
+original interior, and only a newly exposed endpoint can be
+recolored.
+
+Fix \(T=28\). We assign a provisional game value \(C(W)\) to
+each word in this family and to words of length at most one.
+For short words of length \(n<T\), set \(C(W)=\val(W)\). For
+\(n\ge T\), express \(n\) uniquely as \(n_0+6j\) with
+\(T\le n_0\le T+5\) and \(j\ge 0\), and put
+\begin{equation}\label{eq:label}
+   C(W_n^\tau)=g_{n_0}^\tau+ju .
+\end{equation}
+In particular these assigned values satisfy the shift rule
+\(C(W_{n+6}^\tau)=C(W_n^\tau)+u\) for all \(n\ge T\).
+For a fixed player \(P\), define
+\(\mathcal O_P(n,\tau)\) to be the set of sums
+\(C(V)+C(Z)\) over all their moves on \(W_n^\tau\), where
+\(V,Z\) are the two fragments left by the move.
+
+\begin{lemma}[Shift of option sets]\label{lem:shift}
+For every \(n\ge 2T+6=62\), every \(\tau\), and either player
+\(P\),
+\[
+   \mathcal O_P(n+6,\tau)=\mathcal O_P(n,\tau)+u .
+\]
+\end{lemma}
+
+\begin{proof}
+For a move with source \(i\) and target \(i+\delta\) where
+\(\delta\in\{-1,1\}\), the two fragment lengths are \(i\) and
+\(n-1-i\). On the longer board, increasing \(i\) by six grows
+the left fragment by six and leaves the right length fixed.
+Keeping \(i\) fixed grows the right fragment by six. In either
+case use the same \(\delta\). The inverse changes shrink the
+respective fragment.
+
+Whenever the fragment being resized has length at least \(T\)
+on the shorter board, the move is legal on one board exactly
+when the corresponding move is legal on the other. Here are the
+checks. The distances of the source from the two endpoints are
+the two fragment lengths. One stays unchanged, and the other
+stays at least \(T\). Consequently the source and target retain
+their status as interior vertices or as the corresponding
+endpoint. Their indices agree modulo \(3\), so their colors
+agree, including when an endpoint uses its prescribed color
+\(a\) or \(b\). The left fragment, if it has length at least two,
+has phase \(s\). Its last letter is the source color when
+\(\delta=-1\), and otherwise is the original letter at \(i-1\).
+The right fragment, if it has length at least two, has phase
+\(s+i+1\). Its first letter is the source color when
+\(\delta=1\), and otherwise is the original letter at \(i+1\).
+The opposite endpoints of these fragments are the original
+\(a,b\). These descriptions agree across the resizing. A
+fragment of length zero or one is unchanged in length and has
+value zero. Thus the resized fragment has the same type and
+its assigned value increases by \(u\) from shorter to longer,
+while the assigned value of the other fragment stays the same.
+
+In the forward direction the lengths sum to \(n-1\), so some
+fragment has length at least \(T\). Choose it to grow. In the
+reverse direction the lengths sum to \(n+5\). If both were at
+most \(T+5\), the sum would be at most \(2T+10\), whereas
+\(n+5\ge 2T+11\). Thus we can choose a fragment of length at
+least \(T+6\) to shrink. This gives the two set inclusions.
+\end{proof}
+
+\begin{proposition}[Finite checks]\label{prop:finite}
+The checker in Appendix~\ref{app:code} verifies the following
+three assertions in the order of short games.
+\begin{enumerate}
+\item\label{check:shift}
+For all twelve types \(\tau\) and \(34\le n\le 73\),
+\(g_n^\tau=g_{n-6}^\tau+u\).
+\item\label{check:witness}
+For all twelve types and \(62\le n\le 67\), the board
+\(W_n^\tau\) has a Left option \(l\) and a Right option \(r\)
+satisfying \(g_n^\tau\le l+2u\) and \(r+u\le g_n^\tau+*\).
+\item\label{check:main}
+For \(0\le t\le 24\),
+\(\val((\word{xxo})^t)=\lfloor(t+1)/2\rfloor u\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The appendix gives all recurrences, explains their correctness,
+and contains the complete code. Its output is
+\begin{center}
+\small\texttt{480 shifts, 144 witnesses, 25 bases verified}.
+\end{center}
+The two witnesses are checked separately for each of the \(72\)
+reference boards. Both directions of the game comparison are
+checked for each equality.
+\end{proof}
+
+\begin{theorem}[Endpoint periodicity]\label{thm:period}
+For every \(n\ge 28\) and every \(\tau\),
+\(g_{n+6}^\tau=g_n^\tau+u\).
+\end{theorem}
+
+\begin{proof}
+We show by strong induction on the board length that the
+assigned value \(C\) is the true value. This holds for all
+lengths up to \(33\) by definition, and up to \(73\) by repeated
+application of Proposition~\ref{prop:finite}\refcase{check:shift}.
+
+Suppose \(n\ge 74\), and fix a type \(\tau\). Put \(m=n-12\)
+and choose the unique \(h\in[62,67]\) congruent to \(m\)
+modulo six. Then \(m\ge 62\) and \(m=h+6j\) for \(j\ge 0\).
+The induction hypothesis identifies the values of
+\(W_h^\tau,W_m^\tau\) with their assignments. It also identifies
+the option values on these boards, and on \(W_n^\tau\), with
+the sums in the corresponding sets \(\mathcal O_P\), since
+each fragment is shorter than \(n\).
+
+It follows from \eqref{eq:label} that \(g_m^\tau=g_h^\tau+ju\).
+By repeated application of Lemma~\ref{lem:shift} starting at \(h\),
+each option value of \(W_h^\tau\) translates by \(ju\) to an
+option value of \(W_m^\tau\) for the same player. Thus the two
+witnesses supplied at \(h\) by
+Proposition~\ref{prop:finite}\refcase{check:witness} give
+witnesses \eqref{eq:witness} for \(G=g_m^\tau\), with the option
+sets of \(W_m^\tau\). Applying Lemma~\ref{lem:shift} from \(m\)
+to \(m+6\) and then to \(n\), the option sets of \(W_n^\tau\)
+are exactly those of \(W_m^\tau\) translated by \(2u\).
+Lemma~\ref{lem:lift} gives \(g_n^\tau=g_m^\tau+2u\), which
+equals \(C(W_n^\tau)\) by \eqref{eq:label}. This completes the
+induction and proves the stated period.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:finite}\refcase{check:main} gives the
+formula for \(t\le 24\). For \(t\ge 25\), the boards with \(t\)
+and \(t-2\) copies differ by six cells and have the same
+type \((1,\word{x},\word{o})\). The shorter board has length
+\(3(t-2)\ge 28\), so Theorem~\ref{thm:period} increases its
+value by \(u\). This agrees with the increment of one in
+\(\lfloor(t+1)/2\rfloor\).
+\end{proof}
+
+\section{Formalization in Lean}\label{sec:lean}
+
+The game-theoretic API is in the Lean
+\texttt{CombinatorialGames} project \cite{lean-cgt}. The
+Mathlib revision pinned by Tau Ceti \cite{tauceti} provides the
+underlying list, finite type, well-founded recursion and
+arithmetic libraries. Tau Ceti also provides
+\leanname{List.hasPeriod_flatten_replicate} and
+\leanname{List.HasPeriod.flatten_replicate_take_append_take} in
+\leanname{TauCeti.Data.List.PeriodicityLemma} for a list-based
+representation of repeated blocks.
+
+At the source revisions checked on 27 November 2026, both
+projects use Lean \leanname{v4.37.0-rc1}. The Mathlib pins are
+\begin{itemize}
+\item[\(\bullet\)] Tau Ceti \leanname{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}
+\item[\(\bullet\)] \texttt{CombinatorialGames}
+  \leanname{24b598373008a33f6eed87650af87316e0779b4c}
+\end{itemize}
+A joint build should resolve the two pins to a single Mathlib
+revision and rebuild both packages. The roadmap below is based
+on source inspection at the cited revisions. A joint build has
+yet to be verified.
+
+\begin{enumerate}
+\item \textbf{Game semantics.}
+  Import \leanname{CombinatorialGames.Game.Graph} and
+  \leanname{CombinatorialGames.Game.Special}. Represent a
+  position by a list of words, each a list of \leanname{Player},
+  and define the moves by the two adjacent-pair replacements in
+  the checker. The measure is the sum of segment lengths, which
+  drops by one at every move. Use
+  \leanname{GameGraph.WellFounded.of_subrelation} and
+  \leanname{GameGraph.toIGame} to interpret the graph. The
+  existing Domineering example is a model for this construction.
+  Use \leanname{GameGraph.moves_toIGame} and
+  \leanname{IGame.moves_add} to prove that the interpretation of
+  several segments equals the sum of their interpretations.
+  State the main equality in the quotient \leanname{Game} via
+  \leanname{Game.mk}. The right-hand side is the natural scalar
+  multiple of \leanname{Game.mk IGame.up} by \((t+1)/2\), computed
+  with natural-number division.
+
+\item \textbf{The unbounded argument.}
+  Use \leanname{IGame.le_iff_forall_lf} for
+  \eqref{eq:comparison} and \leanname{IGame.equiv_of_forall_lf}
+  for equality from both directions.
+  \leanname{Game.mk_eq_mk}, \leanname{Game.mk_le_mk} and
+  \leanname{Game.mk_nsmul} move these statements to the
+  quotient. Lemma~\ref{lem:two} needs only the option formulas
+  for the sum of two ups and a star, and the bypass proof above.
+  The \leanname{game_cmp} tactic in
+  \leanname{CombinatorialGames.Tactic.GameCmp} can check small
+  comparisons between explicit game literals.
+  For Lemma~\ref{lem:shift}, index the type by
+  \(\mathrm{Fin}\,3\times\mathtt{Player}\times\mathtt{Player}\)
+  and the cut by the source index and a direction. Prove
+  the two range inequalities with \leanname{omega}, and use
+  divisibility of six by three for the color equalities.
+  Express the set equality as two membership implications,
+  retaining the cut as a witness. Then the strong induction
+  in Theorem~\ref{thm:period} only needs additive cancellation,
+  the finite assertions and natural-number arithmetic.
+
+\item \textbf{The finite certificate.}
+  First prove the Boolean comparator for finite option trees
+  correct by induction on the combined size of the compared
+  trees, using \leanname{IGame.le_iff_forall_lf}. A practical
+  evaluator shares subtrees in an array of nodes. Require each
+  child index to be smaller than its parent index. Interpret a
+  node by well-founded recursion and build the corresponding
+  \leanname{IGame} using \leanname{IGame.ofSets}. Verify the
+  array evaluator against tree comparison. Prove the
+  domination and bypass operations sound using Section~1.
+  Reusing computed values for repeated nodes and pairs of
+  nodes keeps the checks small. One can also have an external
+  program propose a shared comparison certificate and use a
+  proved Lean checker to validate each entry. Enumerate the
+  bounded instances of Proposition~\ref{prop:finite} using
+  \leanname{Fin} and product enumeration, and require the
+  recomputed or checked Boolean results to be true.
+  For a Tau Ceti contribution, use kernel-checked
+  \leanname{decide} or proof-producing reflection and audit the
+  final theorem with \texttt{\#print axioms}. The Tau Ceti
+  contribution rules exclude \leanname{native_decide} at the
+  revision cited in \cite{tauceti}.
+\end{enumerate}
+
+The finite checker accompanying this proof is Python. A Lean
+implementation would establish the finite assertions inside
+the kernel along with the unbounded argument.
+
+\appendix
+\section{Exact Python checker}\label{app:code}
+
+Each node is a pair of option tuples containing indices of
+previously constructed nodes. The comparison function
+\texttt{le} implements \eqref{eq:comparison}. Each recursive
+subcomparison strictly reduces the sum of the birthdays of
+the two games. Here the birthday is zero for an optionless
+game and one plus the maximum birthday of an option otherwise.
+Index equality is a reflexive shortcut, and game equality is
+tested in both directions.
+
+The function \texttt{brace} only removes duplicate indices,
+removes dominated options, and bypasses reversible options.
+In a tie between equivalent options it retains the smaller
+index. More precisely, the resulting dominance relation on
+each finite set of options is a strict partial order, and
+every deleted option is dominated by a retained maximal one
+in that relation. These transformations preserve the value
+by the rules proved in Section~1. Each reduction decreases the
+multiset of birthdays of the options, because a bypass only
+inserts followers of the removed option. Thus this optimization
+terminates and requires no test for canonical forms.
+\texttt{add} is the disjunctive-sum recursion. \texttt{value}
+uses the reflection symmetry of the path and the fact that
+monochromatic words have no moves. Each recursive clobber
+evaluation uses strictly shorter fragments. For the two
+orientations of a capture at source \(i\), \texttt{options}
+forms the left and the right fragments by slicing the word,
+deleting the source, and recoloring the target.
+
+The following is the entire checker. Extract the listing from
+the LaTeX source into a Python file and run it with Python 3.9
+or later. It uses only the standard library.
+\begin{lstlisting}
+from functools import cache
+from itertools import product
+
+# A node is an index into the table of option pairs.
+nodes = []
+
+@cache
+def node(left, right):
+    nodes.append((left, right))
+    return len(nodes) - 1
+
+zero = node((), ())
+
+@cache
+def le(a, b):
+    if a == b:
+        return True
+    return (not any(le(b, x) for x in nodes[a][0])
+            and not any(le(y, a) for y in nodes[b][1]))
+
+def eq(a, b):
+    return le(a, b) and le(b, a)
+
+def brace(left, right):
+    return reduce_game(tuple(sorted(set(left))),
+                       tuple(sorted(set(right))))
+
+@cache
+def reduce_game(left, right):
+    # A tie retains the smaller ID.
+    def dominates(better, worse):
+        return (le(worse, better)
+                and (better < worse or not le(better, worse)))
+
+    new_left = tuple(x for x in left
+                     if not any(dominates(y, x) for y in left))
+    # For Right, use the reverse order and the same tie convention.
+    new_right = tuple(x for x in right
+                      if not any(le(y, x) and
+                                 (y < x or not le(x, y))
+                                 for y in right))
+    if (new_left, new_right) != (left, right):
+        return reduce_game(new_left, new_right)
+
+    a = node(left, right)
+    for x in left:
+        for y in nodes[x][1]:
+            if le(y, a):
+                return brace([z for z in left if z != x]
+                             + list(nodes[y][0]), right)
+    for x in right:
+        for y in nodes[x][0]:
+            if le(a, y):
+                return brace(left, [z for z in right if z != x]
+                             + list(nodes[y][1]))
+    return a
+
+def add(a, b):
+    return add_sorted(min(a, b), max(a, b))
+
+@cache
+def add_sorted(a, b):
+    if a == zero:
+        return b
+    al, ar = nodes[a]
+    bl, br = nodes[b]
+    return brace([add(x, b) for x in al] + [add(a, x) for x in bl],
+                 [add(x, b) for x in ar] + [add(a, x) for x in br])
+
+star = brace([zero], [zero])
+up = brace([zero], [star])
+
+@cache
+def ups(k):
+    if k == 0:
+        return zero
+    return add(up, ups(k - 1))
+
+def value(word):
+    if 'x' not in word or 'o' not in word:
+        return zero
+    return value_ordered(min(word, word[::-1]))
+
+@cache
+def value_ordered(word):
+    return brace(options(word, 'x'), options(word, 'o'))
+
+def options(word, player):
+    for i, color in enumerate(word):
+        if color != player:
+            continue
+        if i > 0 and word[i - 1] != player:
+            yield add(value(word[:i - 1] + player), value(word[i + 1:]))
+        if i + 1 < len(word) and word[i + 1] != player:
+            yield add(value(word[:i]), value(player + word[i + 2:]))
+
+def family(n, phase, left, right):
+    return left + ''.join('xxo'[(phase + j) % 3]
+                          for j in range(n - 2)) + right
+
+def require(ok, *where):
+    if not ok:
+        raise AssertionError(where)
+
+def verify():
+    types = tuple(product(range(3), 'xo', 'xo'))
+    shifts = 0
+    witnesses = 0
+    for n in range(34, 74):
+        for ends in types:
+            word = family(n, *ends)
+            a = value(word)
+            b = value(family(n - 6, *ends))
+            require(eq(a, add(b, up)), 'shift', n, ends)
+            shifts += 1
+            if 62 <= n <= 67:
+                require(any(le(a, add(x, ups(2)))
+                            for x in options(word, 'x')),
+                        'Left witness', n, ends)
+                require(any(le(add(y, up), add(a, star))
+                            for y in options(word, 'o')),
+                        'Right witness', n, ends)
+                witnesses += 2
+    for t in range(25):
+        require(eq(value('xxo' * t), ups((t + 1) // 2)), 'base', t)
+    print(f'{shifts} shifts, {witnesses} witnesses, 25 bases verified')
+
+if __name__ == '__main__':
+    verify()
+\end{lstlisting}
+
+\begin{thebibliography}{9}
+\bibitem{agnw}
+M.~H. Albert, J.~P. Grossman, R.~J. Nowakowski and D.~Wolfe.
+\newblock An introduction to Clobber.
+\newblock \emph{Integers} \textbf{5}(2), A01, 2005.
+\newblock \href{https://sites.ualberta.ca/~hayward/papers/AGNW.pdf}
+  {Article PDF}.
+
+\bibitem{seg}
+T.~Folkersen, Z.~Bashir, F.~Tavakoli and M.~M\"uller.
+\newblock SEGClobber -- A Linear Clobber Solver.
+\newblock In \emph{Advances in Computer Games}, LNCS 16463,
+pp.~13--24, Springer, 2026.
+\newblock \href{https://webdocs.cs.ualberta.ca/~mmueller/ps/2025/Clobber_Solver_ACG_2025.pdf}
+  {Author-hosted PDF}.
+
+\bibitem{alt}
+X.~Chen, T.~Folkersen, K.~Hasham, R.~B. Hayward, D.~Lee, O.~Randall,
+L.~Schultz and E.~Vandermeer.
+\newblock A proof of the 2004 Albert--Grossman--Nowakowski--Wolfe
+conjecture on alternating linear Clobber.
+\newblock \href{https://arxiv.org/abs/2509.08985}{arXiv:2509.08985}, 2025.
+
+\bibitem{lean-cgt}
+V.~Hidalgo and contributors.
+\newblock \emph{Combinatorial games in Lean}, revision
+\href{https://github.com/vihdzp/combinatorial-games/tree/2e5791efe5e8bd71817f4ff4a74490de53ab1cb0}{\texttt{2e5791e}}.
+\newblock
+\href{https://github.com/vihdzp/combinatorial-games/blob/2e5791efe5e8bd71817f4ff4a74490de53ab1cb0/CombinatorialGames/Game/Graph.lean}{Game graph source} and
+\href{https://github.com/vihdzp/combinatorial-games/blob/2e5791efe5e8bd71817f4ff4a74490de53ab1cb0/lake-manifest.json}{dependency manifest}.
+
+\bibitem{tauceti}
+Tau Ceti Project.
+\newblock \emph{Tau Ceti}, revision
+\href{https://github.com/TauCetiProject/TauCeti/tree/df6509e3280878d8688a7af05a0daf2aa08630a8}{\texttt{df6509e}}.
+\newblock
+\href{https://github.com/TauCetiProject/TauCeti/blob/df6509e3280878d8688a7af05a0daf2aa08630a8/lake-manifest.json}
+  {Dependency manifest} and
+\href{https://github.com/TauCetiProject/TauCeti/blob/df6509e3280878d8688a7af05a0daf2aa08630a8/AGENTS.md}
+  {contribution rules}.
+\end{thebibliography}
+\end{document}
