@@ -5,6 +5,7 @@ Authors: The xxoxxo contributors
 -/
 import VersoManual
 import Xxoxxo.Certificate
+import Xxoxxo.Game.Reduction
 import Xxoxxo.Conjecture
 
 open Verso.Genre Manual
@@ -79,3 +80,19 @@ lake exe cache get
 lake build Xxoxxo
 lake env lean scripts/Audit.lean
 ```
+
+
+# Simplifying an option list
+
+A Left option dominated by another Left option can be removed, since Left can
+always choose the better move. Right has the reversed rule. A second
+simplification concerns a Left option with a Right reply no greater than
+the parent. Left can bypass that reversible option by including the reply's
+Left options in the original list. The two order comparisons show the
+replacement leaves the game value unchanged. Conjugation exchanges the two
+players and gives the dual bypass. The lemmas
+{name}`Xxoxxo.drop_dominated_left`, {name}`Xxoxxo.drop_dominated_right`,
+{name}`Xxoxxo.bypass_reversible_left` and {name}`Xxoxxo.bypass_reversible_right`
+state these rules for finite lists. In a certificate the test of mutual
+comparison also works when the proposed simplification uses several rules
+at once.

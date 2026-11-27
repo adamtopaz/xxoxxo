@@ -19,7 +19,7 @@ header { box-shadow: none; border-bottom: 1px solid #c6d4ca; }
 @media (max-width: 700px) {
   :root { --search-bar-width: clamp(6rem, 28vw, 11rem); }
   .header-title {
-    width: calc(100% - var(--search-bar-width) - 1.5rem);
+    width: calc(100% - var(--search-bar-width) - var(--verso-burger-width) - 3rem);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -6,6 +6,7 @@ Authors: The xxoxxo contributors
 module
 
 public import Xxoxxo.Conjecture
+public import Xxoxxo.Game.Reduction
 public import Xxoxxo.Affine
 public import Xxoxxo.Decorated
 public import Xxoxxo.Robust

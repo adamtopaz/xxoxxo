@@ -6,12 +6,12 @@ Authors: The xxoxxo contributors
 module
 
 public import Xxoxxo.Decorated.Caps
-public import Xxoxxo.Decorated.Coordinates
-public import Xxoxxo.Decorated.Direct
+public import Xxoxxo.Decorated.CoordinateComparison
+public import Xxoxxo.Decorated.DirectShort
 public import Xxoxxo.Decorated.Finite
-public import Xxoxxo.Decorated.Fixed
+public import Xxoxxo.Decorated.FixedPeriod
 public import Xxoxxo.Decorated.Induction
-public import Xxoxxo.Decorated.MarkedLayout
+public import Xxoxxo.Decorated.MarkedCounts
 public import Xxoxxo.Decorated.ShortArena
 public import Xxoxxo.Decorated.StockExample
 public import Xxoxxo.Decorated.Strict

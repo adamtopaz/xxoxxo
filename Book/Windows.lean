@@ -42,8 +42,8 @@ Thus every option on either board has a partner on the other. Lean's
 of an arbitrary option value. Its `grow` and `shrink` hypotheses describe the two operations
 on actual moves.
 
-For a finite octal game the two slots are heaps, $`c` is the largest permitted removal,
-and $`D=0`. Adding impartial games corresponds to nim-sum of their Grundy values.
+For a finite octal game the two slots are heaps and $`D=0`. The number of code
+digits bounds the removal size $`c` and equals its maximum when the final digit is nonzero. Adding impartial games corresponds to nim-sum of their Grundy values.
 The theorem {name}`Xxoxxo.Affine.Octal.guy_smith_of_classical_window` states the classical
 test for a literal octal code. {name}`Xxoxxo.Affine.Octal.guy_smith` sharpens its window by
 one heap size using the counting inequality above. [Siegel, Theorem 2.4](https://library.slmath.org/books/Book70/files/1006.pdf)

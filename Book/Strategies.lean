@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
-import Xxoxxo.Decorated.Direct
+import Xxoxxo.Decorated.DirectShort
 import Xxoxxo.Decorated.ShortArena
 import Xxoxxo.Decorated.Induction
 import Xxoxxo.Decorated.StockExample
@@ -104,3 +104,15 @@ $`C_x\le A+S\le Q(S)\le Q_x`. The outer links can use ordinary cut domination.
 Well-founded induction on smaller followers supplies $`Q_x\le G_x`.
 {name}`Xxoxxo.Decorated.comparison_of_references` accepts independent reference data
 for each direction of comparison.
+
+
+To replay a bounded strategy, give the evaluator a Boolean test for the
+ordinary comparison left after settling the cut. It checks any reply
+available to the opponent and searches for one winning move on the
+designated player's turn. A non-settling move decreases the sum of the
+remaining follower ranks, so one more than this sum is sufficient depth.
+{name}`Xxoxxo.Decorated.StockGame.checkPasses_iff` verifies the evaluator.
+With exact stock sizes, {name}`Xxoxxo.Decorated.StockGame.passes_exact_stock_iff`
+identifies the test with the true winning condition. Direct domination for
+ordinary short presentations implies all cutoff-two tests by
+{name}`Xxoxxo.Decorated.short_stock_direct_tests`.

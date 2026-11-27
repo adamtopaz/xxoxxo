@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The xxoxxo contributors
 -/
 import VersoManual
+import Xxoxxo.Decorated.MarkedCounts
+import Xxoxxo.Decorated.CoordinateComparison
+import Xxoxxo.Decorated.FixedPeriod
 import Book.Diagram
 import Xxoxxo.Decorated.Caps
 import Xxoxxo.Decorated.Fixed
@@ -104,3 +107,20 @@ finite profile. {name}`Xxoxxo.Decorated.Marked.layout_options_shift` then states
 the two-way option correspondence for a literal layout of fixed words and variable
 blocks. Its threshold is measured in cells of the chosen block, regardless of the
 lengths of the other blocks.
+
+
+Erasing the block labels recovers the literal concatenation of the chosen
+decorations and powers of the motifs. A capture erases exactly one source.
+Consequently the two daughters together have either the original count of
+cells from a given block or one fewer, according to the label on that source.
+{name}`Xxoxxo.Decorated.Marked.erase_layout_repetitions` and
+{name}`Xxoxxo.Decorated.Marked.Capture.blockCounts_split` are the two statements
+that transfer between the marked coordinates and the actual word.
+
+To use the finite box in a comparison, give each type its own coordinate
+window and verify the reference strategy at every point of the box. Induction
+on actual moves then carries the chosen inequality to every count vector.
+{name}`Xxoxxo.Decorated.CoordinateWindow.comparison_of_typed_box` assembles
+this reduction. For a single repeated block with fixed decorations,
+{name}`Xxoxxo.Decorated.fixed_repetitions_period` transfers the length shift
+to an identity on whole repetitions.
