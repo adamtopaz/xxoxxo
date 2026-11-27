@@ -65,6 +65,35 @@ def cut (M : MoveSystem State) (C : State → Game.{0}) (x : State) : Cut :=
     (p : Player) : (M.cut C x).options p = (M.moves p x).map (Move.eval C) := by
   cases p <;> rfl
 
+private def cutBelow (M : MoveSystem State) (x : State)
+    (next : ∀ y, M.smaller y x → Game.{0}) : Cut :=
+  let opts (p : Player) := (M.moves p x).attach.map fun m ↦
+    (m.val.fragments.attach.map fun y ↦ next y.val (M.move_smaller p x m.val m.property
+      y.val y.property)).sum + m.val.fixed
+  ⟨opts .left, opts .right⟩
+
+/-- The normal-play value of a move system by well-founded recursion. -/
+@[no_expose] def value (M : MoveSystem State) : State → Game.{0} :=
+  M.wellFounded.fix fun x next ↦ (M.cutBelow x next).value
+
+/-- The recursively constructed value satisfies the actual-value cut equation. -/
+theorem value_eq_cut (M : MoveSystem State) (x : State) :
+    M.value x = (M.cut M.value x).value := by
+  conv_lhs =>
+    unfold value
+    rw [WellFounded.fix_eq]
+  change (M.cutBelow x fun y _ ↦ M.value y).value = _
+  have h (p : Player) : (M.cutBelow x fun y _ ↦ M.value y).options p =
+      (M.moves p x).map (Move.eval M.value) := by
+    have hp : (M.cutBelow x fun y _ ↦ M.value y).options p =
+        (M.moves p x).attach.map (fun m ↦
+          (m.val.fragments.attach.map fun y ↦ M.value y.val).sum + m.val.fixed) := by
+      cases p <;> rfl
+    rw [hp]
+    simp only [List.attach_map_val]
+    exact List.attach_map_val (f := Move.eval M.value)
+  exact Cut.SameOptions.value_eq fun p g ↦ by rw [h, cut_options]
+
 /-- The proposed cut comparison follows from comparisons at all smaller states. -/
 theorem cut_value_mono (M : MoveSystem State) {C G : State → Game.{0}} (x : State)
     (h : ∀ y, M.smaller y x → C y ≤ G y) : (M.cut C x).value ≤ (M.cut G x).value := by
